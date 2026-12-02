@@ -1,10 +1,99 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{% extends "base/base.html" %}
 
-</body>
-</html>
+{% block content %}
+
+<div class="gt-recipe-shell">
+  <div class="gt-recipe-card">
+
+    <div class="gt-recipe-header">
+      <h1>Gather &amp; Taste</h1>
+      <p>Discover public recipes shared by the community.</p>
+    </div>
+
+    <form method="get" action="{% url 'common:home' %}" class="gt-field">
+      <label for="id_query">Search recipes</label>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center;">
+        <input
+          type="text"
+          name="query"
+          id="id_query"
+          value="{{ request.GET.query|default_if_none:'' }}"
+          placeholder="Search by title, author, tag, or difficulty..."
+          style="flex: 1 1 260px;"
+        >
+        <button type="submit" class="gt-btn-pill-outline">Search</button>
+        {% if request.GET.query %}
+          <a href="{% url 'common:home' %}" class="gt-cancel-link">Clear</a>
+        {% endif %}
+      </div>
+      {% if search_form.query.errors %}
+        <div class="gt-error">{{ search_form.query.errors }}</div>
+      {% endif %}
+    </form>
+
+    <div class="gt-section">
+      {% if recipes %}
+        <div class="gt-steps-list">
+          {% for recipe in recipes %}
+            <div class="gt-step-row">
+              <div>
+                <h2 class="gt-section-title" style="margin-bottom: 0.3rem;">
+                  <a
+                    href="{% url 'recipes:detail' pk=recipe.pk %}"
+                    class="gt-cancel-link"
+                    style="font-size: 1.3rem; color: #23221f;"
+                  >
+                    {{ recipe.title }}
+                  </a>
+                </h2>
+                <p class="gt-required-note" style="margin-top: 0;">
+                  By <strong>{{ recipe.author.username }}</strong>
+                  {% if recipe.tag %}
+                    &middot; {{ recipe.get_tag_display }}
+                  {% endif %}
+                  {% if recipe.difficulty_level %}
+                    &middot; {{ recipe.get_difficulty_level_display }}
+                  {% endif %}
+                  {% if recipe.servings %}
+                    &middot; {{ recipe.servings }} servings
+                  {% endif %}
+                </p>
+              </div>
+
+              {% if recipe.image %}
+                <div class="gt-cover-wrap" style="margin: 0.4rem 0;">
+                  <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}">
+                </div>
+              {% endif %}
+
+              <div class="gt-step-footer" style="justify-content: flex-start; gap: 0.65rem;">
+                <a href="{% url 'recipes:detail' pk=recipe.pk %}" class="gt-btn-pill-outline">
+                  View Recipe
+                </a>
+                {% if user.is_authenticated and user == recipe.author %}
+                  <a href="{% url 'recipes:edit' pk=recipe.pk %}" class="gt-btn-pill-outline">
+                    Edit
+                  </a>
+                  <a href="{% url 'recipes:delete' pk=recipe.pk %}" class="gt-btn-danger-outline">
+                    Delete
+                  </a>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="gt-empty-msg">
+          {% if request.GET.query %}
+            No public recipes matched "{{ request.GET.query }}".
+          {% else %}
+            No public recipes available yet.
+          {% endif %}
+        </p>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

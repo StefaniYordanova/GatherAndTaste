@@ -34,22 +34,40 @@ class RecipeEditForm(RecipeBaseForm):
     pass
 
 
-class RecipeDeleteForm(RecipeBaseForm, DisabledFieldsFormMixin):
+class RecipeDeleteForm(DisabledFieldsFormMixin, RecipeBaseForm):
     pass
 
 
-IngredientFormSet = inlineformset_factory(
+# Create Formsets for ingredients and steps - they have one initial empty form (extra=1):
+IngredientCreateFormSet = inlineformset_factory(
     parent_model=Recipe,
     model=RecipeIngredient,
     fields=["quantity", "unit", "name"],
     extra=1,
     can_delete=True,
 )
-
-StepFormSet = inlineformset_factory(
+StepCreateFormSet = inlineformset_factory(
     parent_model=Recipe,
     model=RecipeStep,
     fields=["order", "description", "image"],
     extra=1,
+    can_delete=True,
+)
+
+
+# Edit Formsets - they have no initial empty form (extra=0):
+IngredientEditFormSet = inlineformset_factory(
+    parent_model=Recipe,
+    model=RecipeIngredient,
+    fields=["quantity", "unit", "name"],
+    extra=0,
+    can_delete=True,
+)
+
+StepEditFormSet = inlineformset_factory(
+    parent_model=Recipe,
+    model=RecipeStep,
+    fields=["order", "description", "image"],
+    extra=0,
     can_delete=True,
 )

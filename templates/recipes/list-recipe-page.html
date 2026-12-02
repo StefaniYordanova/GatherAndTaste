@@ -1,0 +1,97 @@
+{% extends "base/base.html" %}
+
+{% block content %}
+<div class="gt-recipe-shell">
+  <div class="gt-recipe-card">
+
+    <div class="gt-recipe-header">
+      <h1>My Recipes</h1>
+      <p>Search and filter your public and private recipes.</p>
+    </div>
+
+    <form method="get" action="{% url 'recipes:my-recipes' %}" class="gt-field">
+      <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: flex-end;">
+
+        <div style="flex: 1 1 250px;">
+          <label for="id_query">Search your recipes</label>
+          <input
+            type="text"
+            name="query"
+            id="id_query"
+            value="{{ query }}"
+            placeholder="Search by title, ingredient, tag, or difficulty..."
+            autocomplete="off"
+            style="width: 100%;"
+          >
+        </div>
+
+        <div style="flex: 0 1 170px;">
+          <label for="id_visibility">Visibility</label>
+          <select name="visibility" id="id_visibility" style="width: 100%;">
+            <option value="all" {% if visibility == "all" %}selected{% endif %}>All</option>
+            <option value="public" {% if visibility == "public" %}selected{% endif %}>Public</option>
+            <option value="private" {% if visibility == "private" %}selected{% endif %}>Private</option>
+          </select>
+        </div>
+
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <button type="submit" class="gt-btn-pill-outline">Search</button>
+          {% if query or visibility != "all" %}
+            <a href="{% url 'recipes:my-recipes' %}" class="gt-cancel-link">Reset</a>
+          {% endif %}
+        </div>
+
+      </div>
+    </form>
+
+    <div class="gt-section">
+      {% if recipes %}
+        <div class="gt-steps-list">
+          {% for recipe in recipes %}
+            <div class="gt-step-row">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+                  <h2 class="gt-section-title" style="margin-bottom: 0.3rem;">
+                    <a
+                      href="{% url 'recipes:detail' pk=recipe.pk %}"
+                      class="gt-cancel-link"
+                      style="font-size: 1.3rem; color: #23221f;"
+                    >
+                      {{ recipe.title }}
+                    </a>
+                  </h2>
+
+                  <span class="gt-btn-pill-outline" style="font-size: 0.78rem; padding: 0.2rem 0.65rem; pointer-events: none;">
+                    {{ recipe.get_visibility_display }}
+                  </span>
+                </div>
+
+                <p class="gt-required-note" style="margin-top: 0;">
+                  {% if recipe.tag %}{{ recipe.get_tag_display }}{% endif %}
+                  {% if recipe.difficulty_level %} &middot; {{ recipe.get_difficulty_level_display }}{% endif %}
+                  {% if recipe.servings %} &middot; {{ recipe.servings }} servings{% endif %}
+                </p>
+              </div>
+
+              <div class="gt-step-footer" style="justify-content: flex-start; gap: 0.65rem;">
+                <a href="{% url 'recipes:detail' pk=recipe.pk %}" class="gt-btn-pill-outline">View</a>
+                <a href="{% url 'recipes:edit' pk=recipe.pk %}" class="gt-btn-pill-outline">Edit</a>
+                <a href="{% url 'recipes:delete' pk=recipe.pk %}" class="gt-btn-danger-outline">Delete</a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="gt-empty-msg">
+          {% if query or visibility != "all" %}
+            No matching recipes found.
+          {% else %}
+            You haven't created any recipes yet.
+          {% endif %}
+        </p>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

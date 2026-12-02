@@ -1,4 +1,4 @@
-from django.contrib.auth import get_user_model
+from django.contrib.auth import get_user_model, login
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.views import LogoutView, LoginView
 from django.urls import reverse_lazy
@@ -17,8 +17,8 @@ class RegisterView(UserPassesTestMixin, CreateView):
     def test_func(self) -> bool:
         return not self.request.user.is_authenticated
 
-
-    def form_invalid(self, form):
+    # After the user registers, he will be automatically logged in to his newly created account
+    def form_valid(self, form):
         result = super().form_valid(form)
         login(
             self.request,
@@ -52,6 +52,28 @@ class ProfileDetailView(LoginRequiredMixin, DetailView):
         ).get(pk=self.request.user.pk)
 
 
+class PublicUserProfileDetailView(DetailView):
+    model = UserModel
+    template_name = 'accounts/public-profile-detail-page.html'
+
+    context_object_name = "profile_user"
+
+    def get_queryset(self):
+        return UserModel.objects.select_related("profile")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["public_recipes"] = (
+            Recipe.objects.filter(
+                author=self.object,
+                visibility=Visibility.PUBLIC,
+            )
+            .select_related("author")
+            .order_by("-created_at", "id")
+        )
+        return context
+
+
 class UserPersonalInfoDetailView(LoginRequiredMixin, DetailView):
     model = UserModel
     template_name = 'accounts/personal-info-detail-page.html'
@@ -60,7 +82,7 @@ class UserPersonalInfoDetailView(LoginRequiredMixin, DetailView):
         return self.request.user
 
 
-class ProfileEditView(UpdateView):
+class ProfileEditView(LoginRequiredMixin, UpdateView):
     model = Profile
     template_name = 'accounts/profile-edit-page.html'
     form_class = ProfileEditForm
@@ -70,7 +92,7 @@ class ProfileEditView(UpdateView):
         return Profile.objects.get(user=self.request.user)
 
 
-class UserPersonalInfoEditView(UpdateView):
+class UserPersonalInfoEditView(LoginRequiredMixin, UpdateView):
     model = UserModel
     template_name = 'accounts/personal-info-edit-page.html'
     form_class = UserPersonalInfoEditForm
@@ -80,7 +102,7 @@ class UserPersonalInfoEditView(UpdateView):
         return self.request.user
 
 
-class UserDeleteView(DeleteView):
+class UserDeleteView(LoginRequiredMixin, DeleteView):
     model = UserModel
     template_name = 'accounts/user-delete-page.html'
     form_class = UserDeleteForm

@@ -1,7 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
-from django.http import HttpRequest
+from django.http import HttpRequest, Http404
 from django.shortcuts import redirect, render, get_object_or_404
 from django.urls import reverse_lazy
 from django.views.generic import DeleteView, DetailView, ListView
@@ -108,52 +108,73 @@ class RecipeDeleteView(LoginRequiredMixin, DeleteView):
     def form_invalid(self, form):
         return super().form_valid(form)
 
-# TODO: Fix all of the views below!
+
 class RecipeDetailView(LoginRequiredMixin, DetailView):
     model = Recipe
     template_name = 'recipes/detail-recipe-page.html'
 
+    def get_object(self, queryset = None):
+        recipe = super().get_object(queryset)
 
-class BaseRecipeListView(ListView):
+        if recipe.visibility == Visibility.PRIVATE and recipe.author != self.request.user:
+            return Http404('Recipe not found')
+
+        return recipe
+
+
+def apply_recipe_search(queryset, query: str | None):
+    cleaned_query = (query or "").strip()
+    if not cleaned_query:
+        return queryset
+
+    return queryset.filter(
+        Q(title__icontains=cleaned_query)
+        | Q(author__username__icontains=cleaned_query)
+        | Q(tag__icontains=cleaned_query)
+        | Q(difficulty_level__icontains=cleaned_query)
+        | Q(ingredients__name__icontains=cleaned_query)
+    ).distinct()
+
+
+class MyRecipeListView(LoginRequiredMixin, ListView):
     model = Recipe
     template_name = 'recipes/list-recipe-page.html'
     context_object_name = 'recipes'
 
-    VALID_VISIBILITIES_TYPES = ['public', 'private']
+    VALID_VISIBILITIES = {
+        Visibility.PUBLIC.value: Visibility.PUBLIC,
+        Visibility.PRIVATE.value: Visibility.PRIVATE,
+    }
 
-    def _get_selected_visibility(self):
-        value = self.request.GET.get('visibility', 'all').lower()
-        return value if value in self.VALID_VISIBILITIES_TYPES else 'all'
+    def _get_selected_visibility(self) -> str:
+        value = (self.request.GET.get('visibility') or 'all').strip().lower()
+        return value if value in self.VALID_VISIBILITIES else 'all'
 
+    def _get_search_query(self) -> str:
+        return (self.request.GET.get('query') or '').strip()
 
-class PublicRecipeList(BaseRecipeListView):
     def get_queryset(self):
-        return Recipe.objects.filter(
-            visibility=Visibility.PUBLIC,
-        ).select_related('author').order_by('-created_at', 'id')
+        queryset = (
+            Recipe.objects.filter(author=self.request.user)
+            .select_related('author')
+            .order_by('-created_at', '-id')
+        )
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['page_mode'] = 'public'
-        return context
-
-
-class MyRecipeListView(LoginRequiredMixin, BaseRecipeListView):
-    def get_queryset(self):
-        queryset = Recipe.objects.filter(
-            author=self.request.user
-        ).select_related('author').order_by('-created_at', 'id')
-
-        selected_visibility = self._get_selected_visibility()
-        if selected_visibility in self.VALID_VISIBILITIES_TYPES:
+        self.selected_visibility = self._get_selected_visibility()
+        if self.selected_visibility in self.VALID_VISIBILITIES:
             queryset = queryset.filter(
-                visibility=selected_visibility
+                visibility=self.VALID_VISIBILITIES[self.selected_visibility]
             )
 
-        return queryset
+        self.search_query = self._get_search_query()
+        return apply_recipe_search(queryset, self.search_query)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['visibility'] = self._get_selected_visibility()
-        context['page_mode'] = 'my_recipes'
+        context['visibility'] = getattr(
+            self, 'selected_visibility', self._get_selected_visibility()
+        )
+        context['query'] = getattr(
+            self, 'search_query', self._get_search_query()
+        )
         return context
