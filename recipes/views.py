@@ -1,13 +1,15 @@
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
-from django.http import HttpRequest, Http404
+from django.http import HttpRequest, Http404, HttpResponse
 from django.shortcuts import redirect, render, get_object_or_404
 from django.urls import reverse_lazy
-from django.views.generic import DeleteView, DetailView, ListView
+from django.views.generic import DeleteView, DetailView
 from .forms import RecipeCreateForm, RecipeEditForm, RecipeDeleteForm, IngredientCreateFormSet, IngredientEditFormSet, StepCreateFormSet, StepEditFormSet
 from .models import Recipe
 from .choices import Visibility
+from common.forms import SearchForm
+from common.views import _apply_search_queryset
 
 
 def _handle_recipe_form_with_formsets(
@@ -117,64 +119,35 @@ class RecipeDetailView(LoginRequiredMixin, DetailView):
         recipe = super().get_object(queryset)
 
         if recipe.visibility == Visibility.PRIVATE and recipe.author != self.request.user:
-            return Http404('Recipe not found')
+            raise Http404('Recipe not found')
 
         return recipe
 
 
-def apply_recipe_search(queryset, query: str | None):
-    cleaned_query = (query or "").strip()
-    if not cleaned_query:
-        return queryset
+@login_required
+def my_recipes_view(request:HttpRequest) -> HttpResponse:
+    VALID_VISIBILITIES = ['public', 'private']
 
-    return queryset.filter(
-        Q(title__icontains=cleaned_query)
-        | Q(author__username__icontains=cleaned_query)
-        | Q(tag__icontains=cleaned_query)
-        | Q(difficulty_level__icontains=cleaned_query)
-        | Q(ingredients__name__icontains=cleaned_query)
-    ).distinct()
+    recipes = Recipe.objects.filter(
+        author=request.user,
+    ).select_related('author').order_by('-created_at', 'id')
 
+    visibility = request.GET.get('visibility', 'all').strip().lower()
+    selected_visibility = visibility if visibility in VALID_VISIBILITIES else 'all'
 
-class MyRecipeListView(LoginRequiredMixin, ListView):
-    model = Recipe
-    template_name = 'recipes/list-recipe-page.html'
-    context_object_name = 'recipes'
+    if selected_visibility in VALID_VISIBILITIES:
+        recipes = recipes.filter(
+            visibility=selected_visibility,
+        )
 
-    VALID_VISIBILITIES = {
-        Visibility.PUBLIC.value: Visibility.PUBLIC,
-        Visibility.PRIVATE.value: Visibility.PRIVATE,
+    search_form = SearchForm(request.GET or None)
+    if request.GET and search_form.is_valid():
+        query = search_form.cleaned_data.get('queryset')
+        recipes = _apply_search_queryset(recipes, query)
+
+    context = {
+        "recipes": recipes,
+        "search_form": search_form,
+        "visibility": selected_visibility,
     }
-
-    def _get_selected_visibility(self) -> str:
-        value = (self.request.GET.get('visibility') or 'all').strip().lower()
-        return value if value in self.VALID_VISIBILITIES else 'all'
-
-    def _get_search_query(self) -> str:
-        return (self.request.GET.get('query') or '').strip()
-
-    def get_queryset(self):
-        queryset = (
-            Recipe.objects.filter(author=self.request.user)
-            .select_related('author')
-            .order_by('-created_at', '-id')
-        )
-
-        self.selected_visibility = self._get_selected_visibility()
-        if self.selected_visibility in self.VALID_VISIBILITIES:
-            queryset = queryset.filter(
-                visibility=self.VALID_VISIBILITIES[self.selected_visibility]
-            )
-
-        self.search_query = self._get_search_query()
-        return apply_recipe_search(queryset, self.search_query)
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['visibility'] = getattr(
-            self, 'selected_visibility', self._get_selected_visibility()
-        )
-        context['query'] = getattr(
-            self, 'search_query', self._get_search_query()
-        )
-        return context
+    return render(request, "recipes/list-recipe-page.html", context)

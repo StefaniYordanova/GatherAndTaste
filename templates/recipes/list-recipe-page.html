@@ -9,23 +9,39 @@
       <p>Search and filter your public and private recipes.</p>
     </div>
 
-    <form method="get" action="{% url 'recipes:my-recipes' %}" class="gt-field">
-      <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: flex-end;">
+    <form method="get" action="{% url 'recipes:my-recipes' %}" class="gt-field" id="my-recipes-filter-form">
+      <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end;">
 
-        <div style="flex: 1 1 250px;">
-          <label for="id_query">Search your recipes</label>
-          <input
-            type="text"
-            name="query"
-            id="id_query"
-            value="{{ query }}"
-            placeholder="Search by title, ingredient, tag, or difficulty..."
-            autocomplete="off"
-            style="width: 100%;"
-          >
+        <div style="flex: 1 1 260px;">
+          <label for="{{ search_form.queryset.id_for_label }}">Search your recipes</label>
+          <div style="position: relative; display: flex; align-items: center;">
+            {{ search_form.queryset }}
+            <button
+              type="button"
+              id="clear-search-btn"
+              title="Clear search"
+              aria-label="Clear search"
+              style="
+                position: absolute;
+                right: 0.65rem;
+                background: none;
+                border: none;
+                color: #6b675f;
+                font-size: 1.15rem;
+                line-height: 1;
+                cursor: pointer;
+                padding: 0.15rem 0.3rem;
+                display: {% if search_form.queryset.value %}inline-flex{% else %}none{% endif %};
+                align-items: center;
+                justify-content: center;
+              "
+            >
+              &times;
+            </button>
+          </div>
         </div>
 
-        <div style="flex: 0 1 170px;">
+        <div style="flex: 0 1 180px;">
           <label for="id_visibility">Visibility</label>
           <select name="visibility" id="id_visibility" style="width: 100%;">
             <option value="all" {% if visibility == "all" %}selected{% endif %}>All</option>
@@ -34,46 +50,48 @@
           </select>
         </div>
 
-        <div style="display: flex; gap: 0.5rem; align-items: center;">
+        <div style="display: flex; align-items: center; padding-bottom: 0.1rem;">
           <button type="submit" class="gt-btn-pill-outline">Search</button>
-          {% if query or visibility != "all" %}
-            <a href="{% url 'recipes:my-recipes' %}" class="gt-cancel-link">Reset</a>
-          {% endif %}
         </div>
 
       </div>
     </form>
 
+    <hr class="gt-divider" style="margin: 1.25rem 0;">
+
     <div class="gt-section">
       {% if recipes %}
         <div class="gt-steps-list">
           {% for recipe in recipes %}
-            <div class="gt-step-row">
-              <div>
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+            <div class="gt-step-row" style="padding: 1.15rem 1.35rem;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;">
+                <div>
                   <h2 class="gt-section-title" style="margin-bottom: 0.3rem;">
                     <a
                       href="{% url 'recipes:detail' pk=recipe.pk %}"
                       class="gt-cancel-link"
-                      style="font-size: 1.3rem; color: #23221f;"
+                      style="font-size: 1.35rem; color: #23221f;"
                     >
                       {{ recipe.title }}
                     </a>
                   </h2>
 
-                  <span class="gt-btn-pill-outline" style="font-size: 0.78rem; padding: 0.2rem 0.65rem; pointer-events: none;">
-                    {{ recipe.get_visibility_display }}
-                  </span>
+                  <p class="gt-required-note" style="margin: 0;">
+                    {% if recipe.tag %}{{ recipe.get_tag_display }}{% endif %}
+                    {% if recipe.difficulty_level %}{% if recipe.tag %} &middot; {% endif %}{{ recipe.get_difficulty_level_display }}{% endif %}
+                    {% if recipe.servings %} &middot; {{ recipe.servings }} servings{% endif %}
+                  </p>
                 </div>
 
-                <p class="gt-required-note" style="margin-top: 0;">
-                  {% if recipe.tag %}{{ recipe.get_tag_display }}{% endif %}
-                  {% if recipe.difficulty_level %} &middot; {{ recipe.get_difficulty_level_display }}{% endif %}
-                  {% if recipe.servings %} &middot; {{ recipe.servings }} servings{% endif %}
-                </p>
+                <span
+                  class="gt-btn-pill-outline"
+                  style="font-size: 0.78rem; padding: 0.22rem 0.7rem; pointer-events: none; white-space: nowrap;"
+                >
+                  {{ recipe.get_visibility_display }}
+                </span>
               </div>
 
-              <div class="gt-step-footer" style="justify-content: flex-start; gap: 0.65rem;">
+              <div class="gt-step-footer" style="justify-content: flex-start; gap: 0.6rem; margin-top: 0.9rem;">
                 <a href="{% url 'recipes:detail' pk=recipe.pk %}" class="gt-btn-pill-outline">View</a>
                 <a href="{% url 'recipes:edit' pk=recipe.pk %}" class="gt-btn-pill-outline">Edit</a>
                 <a href="{% url 'recipes:delete' pk=recipe.pk %}" class="gt-btn-danger-outline">Delete</a>
@@ -83,8 +101,12 @@
         </div>
       {% else %}
         <p class="gt-empty-msg">
-          {% if query or visibility != "all" %}
-            No matching recipes found.
+          {% if search_form.queryset.value and visibility != "all" %}
+            No {{ visibility }} recipes matched "{{ search_form.queryset.value }}".
+          {% elif search_form.queryset.value %}
+            No recipes matched "{{ search_form.queryset.value }}".
+          {% elif visibility != "all" %}
+            You have no {{ visibility }} recipes yet.
           {% else %}
             You haven't created any recipes yet.
           {% endif %}
@@ -94,4 +116,26 @@
 
   </div>
 </div>
+
+<script>
+  (function () {
+    const form = document.getElementById("my-recipes-filter-form");
+    const input = document.getElementById("{{ search_form.queryset.id_for_label }}");
+    const clearBtn = document.getElementById("clear-search-btn");
+
+    if (!form || !input || !clearBtn) return;
+
+    function toggleClearButton() {
+      clearBtn.style.display = input.value.trim().length > 0 ? "inline-flex" : "none";
+    }
+
+    input.addEventListener("input", toggleClearButton);
+
+    clearBtn.addEventListener("click", function () {
+      input.value = "";
+      toggleClearButton();
+      form.submit();
+    });
+  })();
+</script>
 {% endblock %}

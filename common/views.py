@@ -3,7 +3,21 @@ from django.shortcuts import render
 from .forms import SearchForm
 from recipes.models import Recipe
 from recipes.choices import Visibility
-from django.db.models import Q
+from django.db.models import Q, QuerySet
+
+
+def _apply_search_queryset(queryset: QuerySet, query: str) -> QuerySet:
+    query = query.strip()
+    if not query:
+        return queryset
+
+    return queryset.filter(
+        Q(title__icontains=query) |
+        Q(author__username__icontains=query) |
+        Q(tag__icontains=query) |
+        Q(difficulty_level__icontains=query)
+    ).order_by('-created_at')
+
 
 def home(request: HttpRequest) -> HttpResponse:
     recipes = Recipe.objects.filter(
@@ -13,14 +27,7 @@ def home(request: HttpRequest) -> HttpResponse:
 
     if request.GET and search_form.is_valid():
         query = search_form.cleaned_data['query']
-        recipes = recipes.filter(
-            Q(title__icontains=query) |
-            Q(author__username__icontains=query) |
-            Q(author__first_name__icontains=query) |
-            Q(author__last_name__icontains=query) |
-            Q(tag__icontains=query) |
-            Q(difficulty_level__icontains=query)
-        ).order_by('-created_at')
+        recipes = _apply_search_queryset(recipes, query)
 
     context = {
         'recipes': recipes,
