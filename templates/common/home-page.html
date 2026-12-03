@@ -30,7 +30,7 @@
               line-height: 1;
               cursor: pointer;
               padding: 0.15rem 0.3rem;
-              display: {% if search_form.queryset.value %}inline-flex{% else %}none{% endif %};
+              display: none;
               align-items: center;
               justify-content: center;
             "
@@ -61,9 +61,42 @@
                   </a>
                 </h2>
 
-                <div class="gt-meta-row">
-                  <span class="gt-meta-author">
-                    By <strong>{{ recipe.author.username }}</strong>
+                <div class="gt-meta-row" style="align-items: center;">
+                  <span class="gt-meta-author" style="display: inline-flex; align-items: center; gap: 0.4rem;">
+                    {% if recipe.author.profile.profile_picture %}
+                      <img
+                        src="{{ recipe.author.profile.profile_picture.url }}"
+                        alt="{{ recipe.author.username }}"
+                        style="
+                          width: 22px;
+                          height: 22px;
+                          border-radius: 50%;
+                          object-fit: cover;
+                          flex-shrink: 0;
+                        "
+                      >
+                    {% else %}
+                      <span
+                        aria-hidden="true"
+                        style="
+                          width: 22px;
+                          height: 22px;
+                          border-radius: 50%;
+                          background-color: #e6e2d8;
+                          color: #23221f;
+                          font-size: 0.7rem;
+                          font-weight: 600;
+                          display: inline-flex;
+                          align-items: center;
+                          justify-content: center;
+                          flex-shrink: 0;
+                          text-transform: uppercase;
+                        "
+                      >
+                        {{ recipe.author.username|slice:":1" }}
+                      </span>
+                    {% endif %}
+                    <span>By <strong>{{ recipe.author.username }}</strong></span>
                   </span>
 
                   {% if recipe.tag %}
@@ -126,6 +159,7 @@
       clearBtn.style.display = input.value.trim().length > 0 ? "inline-flex" : "none";
     }
 
+    toggleClearButton();
     input.addEventListener("input", toggleClearButton);
 
     clearBtn.addEventListener("click", function () {

@@ -22,7 +22,7 @@ def _apply_search_queryset(queryset: QuerySet, query: str) -> QuerySet:
 def home(request: HttpRequest) -> HttpResponse:
     recipes = Recipe.objects.filter(
         visibility=Visibility.PUBLIC,
-    ).order_by('-created_at')
+    ).select_related('author__profile').order_by('-created_at')
 
     if request.user.is_authenticated:
         recipes = recipes.exclude(

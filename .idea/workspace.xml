@@ -3,15 +3,8 @@
   <component name="ChangeListManager">
     <list default="true" id="60b91a18-402c-4e04-b0ca-89590559ca31" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/accounts/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/accounts/views.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/common/forms.py" beforeDir="false" afterPath="$PROJECT_DIR$/common/forms.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/common/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/common/views.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/recipes/forms.py" beforeDir="false" afterPath="$PROJECT_DIR$/recipes/forms.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/recipes/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/recipes/views.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/static/css/gather_and_taste_styles.css" beforeDir="false" afterPath="$PROJECT_DIR$/static/css/gather_and_taste_styles.css" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/templates/common/home-page.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/common/home-page.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/recipes/delete-recipe-page.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/recipes/delete-recipe-page.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/recipes/list-recipe-page.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/recipes/list-recipe-page.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -93,7 +86,7 @@
       <workItem from="1796220396589" duration="2171000" />
       <workItem from="1796223171024" duration="1392000" />
       <workItem from="1796239096471" duration="4549000" />
-      <workItem from="1796305732466" duration="11981000" />
+      <workItem from="1796305732466" duration="13507000" />
     </task>
     <servers />
   </component>
