@@ -1,0 +1,147 @@
+{% extends "base/base.html" %}
+
+{% block content %}
+<div class="gt-recipe-shell">
+  <div class="gt-recipe-card">
+
+    <div class="gt-recipe-header" style="text-align: left; margin-bottom: 1.5rem;">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.75rem;">
+        <h1 style="margin: 0;">{{ recipe.title }}</h1>
+
+        {% if recipe.visibility %}
+          <span class="gt-meta-pill">
+            {{ recipe.get_visibility_display }}
+          </span>
+        {% endif %}
+      </div>
+
+      <div class="gt-meta-row" style="margin-top: 0.75rem;">
+        <span class="gt-meta-author">
+          By <strong>{{ recipe.author.username }}</strong>
+        </span>
+
+        {% if recipe.tag %}
+          <span class="gt-meta-labeled">
+            <span>Tag:</span>
+            <span class="gt-meta-pill gt-meta-pill--tag">
+              {{ recipe.get_tag_display }}
+            </span>
+          </span>
+        {% endif %}
+
+        {% if recipe.difficulty_level %}
+          <span class="gt-meta-labeled">
+            <span>Difficulty level:</span>
+            <span class="gt-meta-pill gt-meta-pill--difficulty">
+              {{ recipe.get_difficulty_level_display }}
+            </span>
+          </span>
+        {% endif %}
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.75rem;">
+        {% if recipe.servings %}
+          <div class="gt-meta-labeled">
+            <span>Servings:</span>
+            <span class="gt-meta-pill">{{ recipe.servings }}</span>
+          </div>
+        {% endif %}
+
+        {% if recipe.prep_time_minutes %}
+          <div class="gt-meta-labeled">
+            <span>Preparation time:</span>
+            <span class="gt-meta-pill">{{ recipe.prep_time_minutes }} min</span>
+          </div>
+        {% endif %}
+
+        {% if recipe.cook_time_minutes %}
+          <div class="gt-meta-labeled">
+            <span>Cooking time:</span>
+            <span class="gt-meta-pill">{{ recipe.cook_time_minutes }} min</span>
+          </div>
+        {% endif %}
+      </div>
+
+      <p class="gt-required-note" style="margin-top: 0.85rem;">
+        Created {{ recipe.created_at }}
+        {% if recipe.updated_at != recipe.created_at %}
+          &middot; Updated {{ recipe.updated_at }}
+        {% endif %}
+      </p>
+    </div>
+
+    {% if recipe.image %}
+      <div class="gt-section" style="padding-top: 0; margin-top: 0; border-top: none;">
+        <div class="gt-cover-wrap">
+          <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}">
+        </div>
+      </div>
+    {% endif %}
+
+    {% if recipe.ingredients.all %}
+      <div class="gt-section">
+        <h2 class="gt-section-title">Ingredients</h2>
+        <ul class="gt-ingredients-list">
+          {% for ingredient in recipe.ingredients.all %}
+            <li class="gt-step-row" style="padding: 0.85rem 1.1rem;">
+              <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: baseline;">
+                {% if ingredient.quantity %}
+                  <strong>{{ ingredient.quantity|floatformat:-2 }}</strong>
+                {% endif %}
+                {% if ingredient.unit %}
+                  <span>{{ ingredient.get_unit_display }}</span>
+                {% endif %}
+                <span>{{ ingredient.name }}</span>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    {% if recipe.steps.all %}
+      <div class="gt-section">
+        <h2 class="gt-section-title">Instructions</h2>
+        <div class="gt-steps-list">
+          {% for step in recipe.steps.all %}
+            <div class="gt-step-row">
+              <div>
+                <strong>Step {{ step.order }}</strong>
+                <p style="margin: 0.4rem 0 0; color: #30352D; line-height: 1.65;">
+                  {{ step.description }}
+                </p>
+              </div>
+
+              {% if step.image %}
+                <div class="gt-cover-wrap" style="margin-top: 0.5rem;">
+                  <img src="{{ step.image.url }}" alt="{{ recipe.title }} - Step {{ step.order }}">
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="gt-section">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;">
+        <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
+          {% if user == recipe.author %}
+            <a href="{% url 'recipes:edit' pk=recipe.pk %}" class="gt-btn-pill-white">
+              Edit Recipe
+            </a>
+            <a href="{% url 'recipes:delete' pk=recipe.pk %}" class="gt-btn-pill-white gt-btn-pill-white--danger">
+              Delete Recipe
+            </a>
+          {% endif %}
+        </div>
+
+        <a href="{% url 'common:home' %}" class="gt-cancel-link">
+          &larr; Back to Recipes
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

@@ -1,24 +1,33 @@
 {% extends "base/base.html" %}
 
 {% block content %}
+
 <div class="gt-recipe-shell">
   <div class="gt-recipe-card">
 
-    <div class="gt-recipe-header">
-      <h1>My Recipes</h1>
-      <p>Search and filter your public and private recipes.</p>
+    <div
+      class="gt-recipe-header"
+      style="text-align: left; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem;"
+    >
+      <div>
+        <h1 style="margin: 0 0 0.35rem;">My Recipes</h1>
+        <p style="margin: 0;">Search and filter your public and private recipes.</p>
+      </div>
+
+      <a href="{% url 'recipes:add' %}" class="btn-brand" style="text-decoration: none;">
+        + Add Recipe
+      </a>
     </div>
 
-    <form method="get" action="{% url 'recipes:my-recipes' %}" class="gt-field" id="my-recipes-filter-form">
+    <form method="get" action="" class="gt-field" id="my-recipes-search-form">
       <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end;">
-
-        <div style="flex: 1 1 260px;">
+        <div style="flex: 1 1 220px; min-width: 0;">
           <label for="{{ search_form.queryset.id_for_label }}">Search your recipes</label>
           <div style="position: relative; display: flex; align-items: center;">
             {{ search_form.queryset }}
             <button
               type="button"
-              id="clear-search-btn"
+              id="clear-my-search-btn"
               title="Clear search"
               aria-label="Clear search"
               style="
@@ -41,30 +50,33 @@
           </div>
         </div>
 
-        <div style="flex: 0 1 180px;">
-          <label for="id_visibility">Visibility</label>
-          <select name="visibility" id="id_visibility" style="width: 100%;">
-            <option value="all" {% if visibility == "all" %}selected{% endif %}>All</option>
-            <option value="public" {% if visibility == "public" %}selected{% endif %}>Public</option>
-            <option value="private" {% if visibility == "private" %}selected{% endif %}>Private</option>
-          </select>
+        <div style="flex: 0 1 170px; min-width: 140px;">
+          <label for="{{ search_form.visibility.id_for_label }}">Visibility</label>
+          {{ search_form.visibility }}
         </div>
 
-        <div style="display: flex; align-items: center; padding-bottom: 0.1rem;">
-          <button type="submit" class="gt-btn-pill-outline">Search</button>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <button type="submit" class="gt-btn-pill-white">Search</button>
+          {% if search_form.queryset.value or visibility != "all" %}
+            <a href="?" class="gt-cancel-link">Clear</a>
+          {% endif %}
         </div>
-
       </div>
-    </form>
 
-    <hr class="gt-divider" style="margin: 1.25rem 0;">
+      {% if search_form.queryset.errors %}
+        <div class="gt-error">{{ search_form.queryset.errors }}</div>
+      {% endif %}
+      {% if search_form.visibility.errors %}
+        <div class="gt-error">{{ search_form.visibility.errors }}</div>
+      {% endif %}
+    </form>
 
     <div class="gt-section">
       {% if recipes %}
         <div class="gt-steps-list">
           {% for recipe in recipes %}
-            <div class="gt-step-row" style="padding: 1.15rem 1.35rem;">
-              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;">
+            <div class="gt-step-row">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.65rem;">
                 <div>
                   <h2 class="gt-section-title" style="margin-bottom: 0.3rem;">
                     <a
@@ -76,39 +88,60 @@
                     </a>
                   </h2>
 
-                  <p class="gt-required-note" style="margin: 0;">
-                    {% if recipe.tag %}{{ recipe.get_tag_display }}{% endif %}
-                    {% if recipe.difficulty_level %}{% if recipe.tag %} &middot; {% endif %}{{ recipe.get_difficulty_level_display }}{% endif %}
-                    {% if recipe.servings %} &middot; {{ recipe.servings }} servings{% endif %}
-                  </p>
+                  <div class="gt-meta-row">
+                    {% if recipe.tag %}
+                      <span class="gt-meta-pill gt-meta-pill--tag">
+                        {{ recipe.get_tag_display }}
+                      </span>
+                    {% endif %}
+
+                    {% if recipe.difficulty_level %}
+                      <span class="gt-meta-pill gt-meta-pill--difficulty">
+                        {{ recipe.get_difficulty_level_display }}
+                      </span>
+                    {% endif %}
+
+                    {% if recipe.servings %}
+                      <span class="gt-meta-pill">
+                        {{ recipe.servings }} servings
+                      </span>
+                    {% endif %}
+                  </div>
                 </div>
 
-                <span
-                  class="gt-btn-pill-outline"
-                  style="font-size: 0.78rem; padding: 0.22rem 0.7rem; pointer-events: none; white-space: nowrap;"
-                >
-                  {{ recipe.get_visibility_display }}
-                </span>
+                {% if recipe.visibility %}
+                  <span class="gt-meta-pill">
+                    {{ recipe.get_visibility_display }}
+                  </span>
+                {% endif %}
               </div>
 
-              <div class="gt-step-footer" style="justify-content: flex-start; gap: 0.6rem; margin-top: 0.9rem;">
-                <a href="{% url 'recipes:detail' pk=recipe.pk %}" class="gt-btn-pill-outline">View</a>
-                <a href="{% url 'recipes:edit' pk=recipe.pk %}" class="gt-btn-pill-outline">Edit</a>
-                <a href="{% url 'recipes:delete' pk=recipe.pk %}" class="gt-btn-danger-outline">Delete</a>
+              {% if recipe.image %}
+                <div class="gt-cover-wrap" style="margin: 0.4rem 0;">
+                  <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}">
+                </div>
+              {% endif %}
+
+              <div class="gt-step-footer" style="justify-content: flex-start; flex-wrap: wrap; gap: 0.65rem;">
+                <a href="{% url 'recipes:detail' pk=recipe.pk %}" class="gt-btn-pill-white">
+                  View Recipe
+                </a>
+                <a href="{% url 'recipes:edit' pk=recipe.pk %}" class="gt-btn-pill-white">
+                  Edit
+                </a>
+                <a href="{% url 'recipes:delete' pk=recipe.pk %}" class="gt-btn-pill-white gt-btn-pill-white--danger">
+                  Delete
+                </a>
               </div>
             </div>
           {% endfor %}
         </div>
       {% else %}
         <p class="gt-empty-msg">
-          {% if search_form.queryset.value and visibility != "all" %}
-            No {{ visibility }} recipes matched "{{ search_form.queryset.value }}".
-          {% elif search_form.queryset.value %}
-            No recipes matched "{{ search_form.queryset.value }}".
-          {% elif visibility != "all" %}
-            You have no {{ visibility }} recipes yet.
+          {% if search_form.queryset.value or visibility != "all" %}
+            No recipes matched your current search or visibility filter.
           {% else %}
-            You haven't created any recipes yet.
+            You haven't created any recipes yet. Click "+ Add Recipe" to create your first one.
           {% endif %}
         </p>
       {% endif %}
@@ -119,9 +152,9 @@
 
 <script>
   (function () {
-    const form = document.getElementById("my-recipes-filter-form");
+    const form = document.getElementById("my-recipes-search-form");
     const input = document.getElementById("{{ search_form.queryset.id_for_label }}");
-    const clearBtn = document.getElementById("clear-search-btn");
+    const clearBtn = document.getElementById("clear-my-search-btn");
 
     if (!form || !input || !clearBtn) return;
 
@@ -138,4 +171,5 @@
     });
   })();
 </script>
+
 {% endblock %}

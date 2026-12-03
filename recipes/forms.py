@@ -2,6 +2,21 @@ from django import forms
 from django.forms.models import inlineformset_factory
 from .models import Recipe, RecipeIngredient, RecipeStep
 from GatherAndTaste.mixins import DisabledFieldsFormMixin
+from common.forms import SearchForm
+from .choices import Visibility
+
+
+class RecipeSearchForm(SearchForm):
+    VISIBILITY_CHOICES = [
+        ("all", "All"),
+        *Visibility.choices,
+    ]
+
+    visibility = forms.ChoiceField(
+        choices=VISIBILITY_CHOICES,
+        required=False,
+        initial="all",
+    )
 
 
 class RecipeBaseForm(forms.ModelForm):

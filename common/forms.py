@@ -8,7 +8,6 @@ class SearchForm(forms.Form):
         widget=forms.TextInput(
             attrs={
                 "placeholder": "Title, tag, or difficulty level...",
-                "autocomplete": "off",
             }
         ),
     )

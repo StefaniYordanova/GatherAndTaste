@@ -746,3 +746,195 @@ body {
         font-size: 1.8rem;
     }
 }
+
+.gt-cover-wrap {
+    width: 100%;
+    max-height: 280px;
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid #e8e3d9;
+    background-color: #faf9f6;
+}
+
+.gt-cover-wrap img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: 280px;
+    object-fit: cover;
+    border-radius: 14px;
+}
+
+.gt-step-row,
+.gt-recipe-card {
+    overflow: hidden;
+}
+.gt-steps-list,
+.gt-steps-list > * {
+    min-width: 0;
+}
+
+.gt-cover-wrap {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.gt-btn-pill-white {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.55rem 1.35rem;
+    border-radius: 999px;
+    border: 1px solid #627155;
+    background-color: #ffffff;
+    color: #627155;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none !important;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.gt-btn-pill-white:hover,
+.gt-btn-pill-white:focus {
+    background-color: rgba(98, 113, 85, 0.08);
+    color: #4E5D45;
+    border-color: #4E5D45;
+}
+
+.gt-btn-pill-white--danger {
+    border-color: #d9a7ad;
+    color: #c63644;
+    background-color: #ffffff;
+}
+
+.gt-btn-pill-white--danger:hover,
+.gt-btn-pill-white--danger:focus {
+    background-color: #fff5f6;
+    border-color: #c63644;
+    color: #a92c39;
+}
+
+.gt-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.35rem;
+}
+
+.gt-meta-author {
+    font-size: 0.88rem;
+    color: #767268;
+    margin-right: 0.25rem;
+}
+
+.gt-meta-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.2;
+    border: 1px solid #e2ddd2;
+    background-color: #ffffff;
+    color: #30352D;
+}
+
+.gt-meta-pill--tag {
+    background-color: rgba(100, 116, 90, 0.1);
+    border-color: rgba(100, 116, 90, 0.28);
+    color: #4E5D45;
+}
+
+.gt-meta-pill--difficulty {
+    background-color: rgba(197, 138, 104, 0.12);
+    border-color: rgba(197, 138, 104, 0.32);
+    color: #8f5738;
+}
+
+.gt-meta-labeled {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.88rem;
+    color: #767268;
+}
+
+.gt-delete-warning-banner {
+    background-color: #fff8f8;
+    border: 1px solid #e7c5c9;
+    border-radius: 16px;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1.35rem;
+    text-align: center;
+}
+
+.gt-delete-warning-eyebrow {
+    display: inline-block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #c63644;
+    background-color: #fbe9eb;
+    border: 1px solid #ecc6ca;
+    border-radius: 999px;
+    padding: 0.2rem 0.7rem;
+    margin-bottom: 0.55rem;
+}
+
+.gt-delete-recipe-preview {
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: #23221f;
+    margin: 0.25rem 0 0.35rem;
+}
+
+.gt-delete-warning-sub {
+    font-size: 0.86rem;
+    color: #8f3b44;
+    margin: 0;
+}
+
+.gt-delete-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+    margin-bottom: 1.5rem;
+    text-align: left;
+}
+
+.gt-delete-field-box {
+    background-color: #fffafa;
+    border: 1px solid #ecd4d7;
+    border-radius: 14px;
+    padding: 0.85rem 1rem;
+}
+
+.gt-delete-field-box label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #8f3b44;
+    margin-bottom: 0.35rem;
+}
+
+.gt-delete-card input:disabled,
+.gt-delete-card select:disabled,
+.gt-delete-card textarea:disabled,
+.gt-delete-card input[readonly],
+.gt-delete-card select[readonly],
+.gt-delete-card textarea[readonly] {
+    background-color: #ffffff !important;
+    color: #4a3538 !important;
+    border-color: #e7c5c9 !important;
+    opacity: 1 !important;
+    cursor: not-allowed;
+}

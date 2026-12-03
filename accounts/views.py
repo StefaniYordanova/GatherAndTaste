@@ -12,7 +12,7 @@ UserModel = get_user_model()
 class RegisterView(UserPassesTestMixin, CreateView):
     form_class = CustomUserCreationForm
     template_name = 'accounts/register.html'
-    success_url = reverse_lazy('common:home')
+    success_url = reverse_lazy('accounts:detail')
 
     def test_func(self) -> bool:
         return not self.request.user.is_authenticated
@@ -23,7 +23,7 @@ class RegisterView(UserPassesTestMixin, CreateView):
         login(
             self.request,
             self.object,
-            backend="accounts.backends.EmailBackend",
+            backend='accounts.backends.PhoneNumberBackend',
         )
 
         return result

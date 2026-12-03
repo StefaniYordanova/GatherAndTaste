@@ -23,10 +23,16 @@ def home(request: HttpRequest) -> HttpResponse:
     recipes = Recipe.objects.filter(
         visibility=Visibility.PUBLIC,
     ).order_by('-created_at')
+
+    if request.user.is_authenticated:
+        recipes = recipes.exclude(
+            author=request.user,
+        )
+
     search_form = SearchForm(request.GET or None)
 
     if request.GET and search_form.is_valid():
-        query = search_form.cleaned_data['query']
+        query = search_form.cleaned_data['queryset']
         recipes = _apply_search_queryset(recipes, query)
 
     context = {

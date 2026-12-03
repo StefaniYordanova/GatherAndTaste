@@ -3,27 +3,43 @@
 {% block content %}
 
 <div class="gt-recipe-shell">
-    <div class="gt-recipe-card gt-delete-card">
+    <div class="gt-recipe-card gt-delete-card" style="border-color: #e7c5c9;">
 
-        <div class="gt-recipe-header">
-
+        <div class="gt-recipe-header" style="margin-bottom: 1.35rem;">
             <h1>Delete Recipe</h1>
-
             <p>
-                Are you sure you want to delete this recipe?
+                Are you sure you want to permanently remove this recipe?
                 This action cannot be undone.
             </p>
-
         </div>
 
-        <div class="gt-recipe-name">
-            {{ object.title }}
+        <div class="gt-delete-warning-banner">
+            <div class="gt-delete-recipe-preview">{{ object.title }}</div>
+            <span class="gt-delete-warning-eyebrow">Permanent Deletion</span>
         </div>
 
         <form method="post">
             {% csrf_token %}
 
-            <div class="gt-actions">
+            {% if form.non_field_errors %}
+                <div class="gt-error" style="margin-bottom: 1rem;">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            {% if form %}
+                <div class="gt-delete-fields">
+                    {% for field in form %}
+                        <div class="gt-delete-field-box">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="gt-error">{{ field.errors }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="gt-actions" style="border-top-color: #f1dce0; margin-top: 1.25rem; padding-top: 1.35rem;">
 
                 <button
                     type="submit"
@@ -33,10 +49,10 @@
                 </button>
 
                 <a
-                    href="{% url 'common:home' %}"
+                    href="{% url 'recipes:detail' pk=object.pk %}"
                     class="gt-cancel-link"
                 >
-                    Cancel
+                    Cancel &amp; Keep Recipe
                 </a>
 
             </div>

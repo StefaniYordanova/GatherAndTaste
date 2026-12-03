@@ -10,24 +10,38 @@
       <p>Discover public recipes shared by the community.</p>
     </div>
 
-    <form method="get" action="{% url 'common:home' %}" class="gt-field">
-      <label for="id_query">Search recipes</label>
+    <form method="get" action="{% url 'common:home' %}" class="gt-field" id="home-search-form">
+      <label for="{{ search_form.queryset.id_for_label }}">Search recipes</label>
       <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center;">
-        <input
-          type="text"
-          name="query"
-          id="id_query"
-          value="{{ request.GET.query|default_if_none:'' }}"
-          placeholder="Search by title, author, tag, or difficulty..."
-          style="flex: 1 1 260px;"
-        >
-        <button type="submit" class="gt-btn-pill-outline">Search</button>
-        {% if request.GET.query %}
-          <a href="{% url 'common:home' %}" class="gt-cancel-link">Clear</a>
-        {% endif %}
+        <div style="position: relative; display: flex; align-items: center; flex: 1 1 260px;">
+          {{ search_form.queryset }}
+          <button
+            type="button"
+            id="clear-home-search-btn"
+            title="Clear search"
+            aria-label="Clear search"
+            style="
+              position: absolute;
+              right: 0.65rem;
+              background: none;
+              border: none;
+              color: #6b675f;
+              font-size: 1.15rem;
+              line-height: 1;
+              cursor: pointer;
+              padding: 0.15rem 0.3rem;
+              display: {% if search_form.queryset.value %}inline-flex{% else %}none{% endif %};
+              align-items: center;
+              justify-content: center;
+            "
+          >
+            &times;
+          </button>
+        </div>
+        <button type="submit" class="gt-btn-pill-white">Search</button>
       </div>
-      {% if search_form.query.errors %}
-        <div class="gt-error">{{ search_form.query.errors }}</div>
+      {% if search_form.queryset.errors %}
+        <div class="gt-error">{{ search_form.queryset.errors }}</div>
       {% endif %}
     </form>
 
@@ -41,23 +55,35 @@
                   <a
                     href="{% url 'recipes:detail' pk=recipe.pk %}"
                     class="gt-cancel-link"
-                    style="font-size: 1.3rem; color: #23221f;"
+                    style="font-size: 1.35rem; color: #23221f;"
                   >
                     {{ recipe.title }}
                   </a>
                 </h2>
-                <p class="gt-required-note" style="margin-top: 0;">
-                  By <strong>{{ recipe.author.username }}</strong>
+
+                <div class="gt-meta-row">
+                  <span class="gt-meta-author">
+                    By <strong>{{ recipe.author.username }}</strong>
+                  </span>
+
                   {% if recipe.tag %}
-                    &middot; {{ recipe.get_tag_display }}
+                    <span class="gt-meta-pill gt-meta-pill--tag">
+                      {{ recipe.get_tag_display }}
+                    </span>
                   {% endif %}
+
                   {% if recipe.difficulty_level %}
-                    &middot; {{ recipe.get_difficulty_level_display }}
+                    <span class="gt-meta-pill gt-meta-pill--difficulty">
+                      {{ recipe.get_difficulty_level_display }}
+                    </span>
                   {% endif %}
+
                   {% if recipe.servings %}
-                    &middot; {{ recipe.servings }} servings
+                    <span class="gt-meta-pill">
+                      {{ recipe.servings }} servings
+                    </span>
                   {% endif %}
-                </p>
+                </div>
               </div>
 
               {% if recipe.image %}
@@ -66,26 +92,18 @@
                 </div>
               {% endif %}
 
-              <div class="gt-step-footer" style="justify-content: flex-start; gap: 0.65rem;">
-                <a href="{% url 'recipes:detail' pk=recipe.pk %}" class="gt-btn-pill-outline">
+              <div class="gt-step-footer" style="justify-content: flex-start; flex-wrap: wrap; gap: 0.65rem;">
+                <a href="{% url 'recipes:detail' pk=recipe.pk %}" class="gt-btn-pill-white">
                   View Recipe
                 </a>
-                {% if user.is_authenticated and user == recipe.author %}
-                  <a href="{% url 'recipes:edit' pk=recipe.pk %}" class="gt-btn-pill-outline">
-                    Edit
-                  </a>
-                  <a href="{% url 'recipes:delete' pk=recipe.pk %}" class="gt-btn-danger-outline">
-                    Delete
-                  </a>
-                {% endif %}
               </div>
             </div>
           {% endfor %}
         </div>
       {% else %}
         <p class="gt-empty-msg">
-          {% if request.GET.query %}
-            No public recipes matched "{{ request.GET.query }}".
+          {% if search_form.queryset.value %}
+            No public recipes matched "{{ search_form.queryset.value }}".
           {% else %}
             No public recipes available yet.
           {% endif %}
@@ -95,5 +113,27 @@
 
   </div>
 </div>
+
+<script>
+  (function () {
+    const form = document.getElementById("home-search-form");
+    const input = document.getElementById("{{ search_form.queryset.id_for_label }}");
+    const clearBtn = document.getElementById("clear-home-search-btn");
+
+    if (!form || !input || !clearBtn) return;
+
+    function toggleClearButton() {
+      clearBtn.style.display = input.value.trim().length > 0 ? "inline-flex" : "none";
+    }
+
+    input.addEventListener("input", toggleClearButton);
+
+    clearBtn.addEventListener("click", function () {
+      input.value = "";
+      toggleClearButton();
+      form.submit();
+    });
+  })();
+</script>
 
 {% endblock %}

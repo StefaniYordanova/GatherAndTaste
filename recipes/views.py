@@ -5,10 +5,10 @@ from django.http import HttpRequest, Http404, HttpResponse
 from django.shortcuts import redirect, render, get_object_or_404
 from django.urls import reverse_lazy
 from django.views.generic import DeleteView, DetailView
-from .forms import RecipeCreateForm, RecipeEditForm, RecipeDeleteForm, IngredientCreateFormSet, IngredientEditFormSet, StepCreateFormSet, StepEditFormSet
+from .forms import (RecipeCreateForm, RecipeEditForm, RecipeDeleteForm, IngredientCreateFormSet,
+                    IngredientEditFormSet, StepCreateFormSet, StepEditFormSet, RecipeSearchForm)
 from .models import Recipe
 from .choices import Visibility
-from common.forms import SearchForm
 from common.views import _apply_search_queryset
 
 
@@ -61,7 +61,7 @@ def _handle_recipe_form_with_formsets(
                 step_formset.instance = saved_recipe
                 step_formset.save()
 
-            return redirect('common:home')
+            return redirect('recipes:my-recipes')
 
     context = {
         "form": form,
@@ -125,25 +125,27 @@ class RecipeDetailView(LoginRequiredMixin, DetailView):
 
 
 @login_required
-def my_recipes_view(request:HttpRequest) -> HttpResponse:
-    VALID_VISIBILITIES = ['public', 'private']
+def my_recipes_view(request: HttpRequest) -> HttpResponse:
+    recipes = (
+        Recipe.objects.filter(author=request.user)
+        .select_related("author")
+        .order_by("-created_at", "id")
+    )
 
-    recipes = Recipe.objects.filter(
-        author=request.user,
-    ).select_related('author').order_by('-created_at', 'id')
+    search_form = RecipeSearchForm(request.GET or None)
+    selected_visibility = "all"
 
-    visibility = request.GET.get('visibility', 'all').strip().lower()
-    selected_visibility = visibility if visibility in VALID_VISIBILITIES else 'all'
-
-    if selected_visibility in VALID_VISIBILITIES:
-        recipes = recipes.filter(
-            visibility=selected_visibility,
-        )
-
-    search_form = SearchForm(request.GET or None)
     if request.GET and search_form.is_valid():
-        query = search_form.cleaned_data.get('queryset')
-        recipes = _apply_search_queryset(recipes, query)
+        visibility = (search_form.cleaned_data.get("visibility") or "all").strip().lower()
+        if visibility in ("public", "private"):
+            selected_visibility = visibility
+            recipes = recipes.filter(
+                visibility__iexact=selected_visibility,
+            )
+
+        query = search_form.cleaned_data.get("queryset")
+        if query:
+            recipes = _apply_search_queryset(recipes, query)
 
     context = {
         "recipes": recipes,
