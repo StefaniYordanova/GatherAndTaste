@@ -1,0 +1,76 @@
+{% extends "base/base.html" %}
+
+{% block content %}
+
+<div class="gt-recipe-shell">
+  <div class="gt-recipe-card">
+
+    <div class="gt-recipe-header">
+      <h1>Delete Review</h1>
+      <p>
+        Are you sure you want to permanently delete your review
+        {% if object.recipe %}
+          for <strong>{{ object.recipe.title }}</strong>
+        {% endif %}
+        ?
+      </p>
+    </div>
+
+    <div class="gt-section" style="margin-bottom: 1.25rem;">
+      <div class="gt-meta-row" style="margin-bottom: 0.5rem;">
+        {% if object.created_at %}
+          <span class="gt-meta-pill">
+            {{ object.created_at|date:"M d, Y" }}
+          </span>
+        {% endif %}
+      </div>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="gt-error" style="margin-bottom: 1rem;">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      {% for field in form %}
+        <div class="gt-field">
+          <label for="{{ field.id_for_label }}" class="form-label">
+            {{ field.label }}
+          </label>
+
+          {{ field }}
+
+          {% if field.help_text %}
+            <div class="form-text">{{ field.help_text }}</div>
+          {% endif %}
+
+          {% if field.errors %}
+            <div class="gt-error">{{ field.errors }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <div class="gt-step-footer" style="justify-content: flex-start; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.25rem;">
+        <button type="submit" class="btn btn-danger rounded-pill px-4">
+          Confirm Delete
+        </button>
+
+        {% if object.recipe %}
+          <a href="{% url 'recipes:detail' pk=object.recipe.pk %}" class="gt-cancel-link">
+            Cancel
+          </a>
+        {% else %}
+          <a href="{% url 'common:home' %}" class="gt-cancel-link">
+            Cancel
+          </a>
+        {% endif %}
+      </div>
+    </form>
+
+  </div>
+</div>
+
+{% endblock %}

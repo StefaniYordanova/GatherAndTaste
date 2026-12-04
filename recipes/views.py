@@ -1,5 +1,6 @@
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import PermissionDenied
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db import transaction
 from django.http import HttpRequest, Http404, HttpResponse
 from django.shortcuts import redirect, render, get_object_or_404
@@ -88,7 +89,7 @@ def recipe_edit_view(request: HttpRequest, pk: int):
     recipe = get_object_or_404(Recipe, pk=pk)
 
     if recipe.author != request.user:
-        return redirect('common:home')
+        raise PermissionDenied("You cannot edit this recipe")
 
     return _handle_recipe_form_with_formsets(
         request=request,
@@ -98,11 +99,14 @@ def recipe_edit_view(request: HttpRequest, pk: int):
     )
 
 
-class RecipeDeleteView(LoginRequiredMixin, DeleteView):
+class RecipeDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
     model = Recipe
     form_class = RecipeDeleteForm
     template_name = 'recipes/delete-recipe-page.html'
     success_url = reverse_lazy('common:home')
+
+    def test_func(self):
+        return self.request.user == self.get_object().author
 
     def get_initial(self):
         return self.object.__dict__
