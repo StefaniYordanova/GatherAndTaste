@@ -142,6 +142,126 @@
       </div>
     </div>
 
+    <section class="gt-section" aria-label="Recipe reviews">
+      <div class="gt-reviews-header">
+        <div>
+          <h2 class="gt-section-title" style="margin: 0;">Reviews</h2>
+          {% if reviews %}
+            <p class="gt-reviews-count">
+              {{ reviews|length }} review{{ reviews|length|pluralize }}
+            </p>
+          {% endif %}
+        </div>
+
+        {% if user.is_authenticated and user != recipe.author and not own_review %}
+          <a href="{% url 'reviews:add' recipe_pk=recipe.pk %}" class="gt-btn-pill-white gt-add-review-btn">
+            + Add review about recipe
+          </a>
+        {% endif %}
+      </div>
+
+      {% if reviews or own_review %}
+        <div class="gt-reviews-list">
+          {# Other users' reviews #}
+          {% for review in reviews %}
+            {% if not own_review or review.pk != own_review.pk %}
+              <article class="gt-review-balloon">
+                <div class="gt-review-top">
+                  <div class="gt-review-author">
+                    {% if review.author.profile and review.author.profile.profile_picture %}
+                      <img
+                        src="{{ review.author.profile.profile_picture.url }}"
+                        alt="{{ review.author.username }}"
+                        class="gt-review-avatar"
+                      >
+                    {% else %}
+                      <span class="gt-review-avatar-fallback" aria-hidden="true">
+                        {{ review.author.username|slice:":1" }}
+                      </span>
+                    {% endif %}
+                    <span class="gt-review-username">{{ review.author.username }}</span>
+                  </div>
+
+                  <div class="gt-review-rating" title="Rating: {{ review.rating }} out of 5">
+                    &#9733; {{ review.rating }}/5
+                  </div>
+                </div>
+
+                {% if review.comment %}
+                  <p class="gt-review-comment">{{ review.comment }}</p>
+                {% endif %}
+              </article>
+            {% endif %}
+          {% endfor %}
+
+          {# Authenticated user's own review pinned at the bottom in soft blue #}
+          {% if own_review %}
+            <article
+              class="gt-review-balloon gt-review-balloon--mine"
+              data-href="{% url 'reviews:detail' pk=own_review.pk %}"
+              tabindex="0"
+              role="link"
+              aria-label="View your review"
+            >
+              <div class="gt-review-top">
+                <div class="gt-review-author">
+                  {% if own_review.author.profile and own_review.author.profile.profile_picture %}
+                    <img
+                      src="{{ own_review.author.profile.profile_picture.url }}"
+                      alt="{{ own_review.author.username }}"
+                      class="gt-review-avatar"
+                    >
+                  {% else %}
+                    <span class="gt-review-avatar-fallback" aria-hidden="true">
+                      {{ own_review.author.username|slice:":1" }}
+                    </span>
+                  {% endif %}
+                  <span class="gt-review-username">{{ own_review.author.username }}</span>
+                  <span class="gt-review-you-badge">You</span>
+                </div>
+
+                <div class="gt-review-right-meta">
+                  <div class="gt-review-rating" title="Rating: {{ own_review.rating }} out of 5">
+                    &#9733; {{ own_review.rating }}/5
+                  </div>
+                </div>
+              </div>
+
+              {% if own_review.comment %}
+                <p class="gt-review-comment">{{ own_review.comment }}</p>
+              {% endif %}
+            </article>
+          {% endif %}
+        </div>
+      {% else %}
+        <p class="gt-reviews-empty">
+          No reviews yet. Be the first to share your thoughts.
+        </p>
+      {% endif %}
+    </section>
+
   </div>
 </div>
+
+<script>
+  (function () {
+    document.querySelectorAll(".gt-review-balloon--mine[data-href]").forEach(function (card) {
+      const url = card.getAttribute("data-href");
+      if (!url) return;
+
+      card.addEventListener("click", function (event) {
+        if (event.target.closest("a, button, .gt-review-actions")) return;
+        window.location.href = url;
+      });
+
+      card.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") {
+          if (event.target.closest("a, button, .gt-review-actions")) return;
+          event.preventDefault();
+          window.location.href = url;
+        }
+      });
+    });
+  })();
+</script>
 {% endblock %}

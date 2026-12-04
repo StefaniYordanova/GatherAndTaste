@@ -8,6 +8,6 @@ urlpatterns = [
     path('<int:pk>/', include([
         path('edit/', views.ReviewEditView.as_view(), name='edit'),
         path('delete/', views.ReviewDeleteView.as_view(), name='delete'),
-
+        path('detail/', views.ReviewDetailView.as_view(), name='detail'),
     ]))
 ]

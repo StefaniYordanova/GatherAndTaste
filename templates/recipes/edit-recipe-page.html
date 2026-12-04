@@ -1,7 +1,29 @@
-
 {% extends "base/base.html" %}
 
 {% block content %}
+
+<style>
+  .gt-file-picker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    margin-top: 0.25rem;
+  }
+
+  .gt-file-input-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .gt-file-name {
+    font-size: 0.9rem;
+    color: #5c6158;
+  }
+</style>
 
 <div class="gt-recipe-shell">
   <div class="gt-recipe-card">
@@ -26,10 +48,7 @@
           {{ form.non_field_errors }}
         </div>
       {% endif %}
-
-
-      <!-- RECIPE DETAILS -->
-
+      
       <div class="gt-section">
 
         <h2 class="gt-section-title">Recipe Details</h2>
@@ -44,7 +63,38 @@
               {% endif %}
             </label>
 
-            {{ field }}
+            {% if field.name == "image" %}
+              <div class="gt-file-picker" data-file-picker>
+                <input
+                  type="file"
+                  name="{{ field.html_name }}"
+                  id="{{ field.id_for_label }}"
+                  accept="image/*"
+                  class="gt-file-input-hidden"
+                  data-file-input
+                >
+                <button
+                  type="button"
+                  class="gt-btn-pill-outline"
+                  data-file-trigger
+                >
+                  Choose file
+                </button>
+                <span
+                  class="gt-file-name"
+                  data-file-name
+                  data-initial-name="{% if form.instance.image %}{{ form.instance.image.name }}{% endif %}"
+                >
+                  {% if form.instance.image %}
+                    {{ form.instance.image.name }}
+                  {% else %}
+                    No file chosen
+                  {% endif %}
+                </span>
+              </div>
+            {% else %}
+              {{ field }}
+            {% endif %}
 
             {% if field.errors %}
               <div class="gt-error">{{ field.errors }}</div>
@@ -54,9 +104,6 @@
         {% endfor %}
 
       </div>
-
-
-      <!-- INGREDIENTS -->
 
       <div class="gt-section">
 
@@ -133,9 +180,6 @@
 
         </ul>
 
-
-        <!-- EMPTY INGREDIENT TEMPLATE -->
-
         <template id="ingredient-empty-template">
 
           <li class="gt-ingredient-row" data-formset-row>
@@ -194,9 +238,6 @@
 
       </div>
 
-
-      <!-- STEPS -->
-
       <div class="gt-section">
 
         <h2 class="gt-section-title">Steps</h2>
@@ -244,20 +285,34 @@
                   Image
                 </label>
 
-                {{ subform.image }}
-
-                {% if subform.instance.image %}
-                  <p class="gt-current-image">
-                    Current image:
-                    <a
-                      href="{{ subform.instance.image.url }}"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
+                <div class="gt-file-picker" data-file-picker>
+                  <input
+                    type="file"
+                    name="{{ subform.image.html_name }}"
+                    id="{{ subform.image.id_for_label }}"
+                    accept="image/*"
+                    class="gt-file-input-hidden"
+                    data-file-input
+                  >
+                  <button
+                    type="button"
+                    class="gt-btn-pill-outline"
+                    data-file-trigger
+                  >
+                    Choose file
+                  </button>
+                  <span
+                    class="gt-file-name"
+                    data-file-name
+                    data-initial-name="{% if subform.instance.image %}{{ subform.instance.image.name }}{% endif %}"
+                  >
+                    {% if subform.instance.image %}
                       {{ subform.instance.image.name }}
-                    </a>
-                  </p>
-                {% endif %}
+                    {% else %}
+                      No file chosen
+                    {% endif %}
+                  </span>
+                </div>
               </div>
 
               <div class="gt-step-footer">
@@ -282,8 +337,6 @@
 
         </div>
 
-
-        <!-- EMPTY STEP TEMPLATE -->
 
         <template id="step-empty-template">
 
@@ -317,7 +370,31 @@
               <label for="{{ step_formset.empty_form.image.id_for_label }}">
                 Image
               </label>
-              {{ step_formset.empty_form.image }}
+
+              <div class="gt-file-picker" data-file-picker>
+                <input
+                  type="file"
+                  name="{{ step_formset.empty_form.image.html_name }}"
+                  id="{{ step_formset.empty_form.image.id_for_label }}"
+                  accept="image/*"
+                  class="gt-file-input-hidden"
+                  data-file-input
+                >
+                <button
+                  type="button"
+                  class="gt-btn-pill-outline"
+                  data-file-trigger
+                >
+                  Choose file
+                </button>
+                <span
+                  class="gt-file-name"
+                  data-file-name
+                  data-initial-name=""
+                >
+                  No file chosen
+                </span>
+              </div>
             </div>
 
             <div class="gt-step-footer">
@@ -346,8 +423,6 @@
       </div>
 
 
-      <!-- ACTIONS -->
-
       <div class="gt-actions">
 
         <button type="submit" class="gt-btn-pill-primary">
@@ -369,9 +444,46 @@
 </div>
 
 
-<!-- FORMSET JAVASCRIPT -->
-
 <script>
+  function baseName(pathOrName) {
+    if (!pathOrName) return "";
+    return pathOrName.split("/").pop().split("\\").pop();
+  }
+
+  function syncFilePickerInitialNames(root) {
+    root.querySelectorAll("[data-file-picker]").forEach((picker) => {
+      const nameEl = picker.querySelector("[data-file-name]");
+      if (!nameEl) return;
+      const initial = baseName(nameEl.dataset.initialName || "");
+      nameEl.textContent = initial || "No file chosen";
+    });
+  }
+
+  document.addEventListener("click", (event) => {
+    const trigger = event.target.closest("[data-file-trigger]");
+    if (!trigger) return;
+    const picker = trigger.closest("[data-file-picker]");
+    const input = picker && picker.querySelector("[data-file-input]");
+    if (input) {
+      input.click();
+    }
+  });
+
+  document.addEventListener("change", (event) => {
+    const input = event.target.closest("[data-file-input]");
+    if (!input) return;
+    const picker = input.closest("[data-file-picker]");
+    const nameEl = picker && picker.querySelector("[data-file-name]");
+    if (!nameEl) return;
+
+    if (input.files && input.files.length > 0) {
+      nameEl.textContent = baseName(input.files[0].name);
+    } else {
+      const initial = baseName(nameEl.dataset.initialName || "");
+      nameEl.textContent = initial || "No file chosen";
+    }
+  });
+
   function setupFormsetControls(
     buttonId,
     templateId,
@@ -387,8 +499,6 @@
     if (!addBtn || !template || !container || !totalFormsInput) {
       return;
     }
-
-    // ADD A NEW FORM
 
     addBtn.addEventListener("click", () => {
 
@@ -416,9 +526,6 @@
       totalFormsInput.value = index + 1;
 
     });
-
-
-    // REMOVE A FORM
 
     container.addEventListener("click", (event) => {
 
@@ -468,6 +575,8 @@
     "id_steps-TOTAL_FORMS",
     "steps"
   );
+
+  syncFilePickerInitialNames(document);
 
 </script>
 

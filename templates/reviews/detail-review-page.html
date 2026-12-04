@@ -1,0 +1,97 @@
+{% extends "base/base.html" %}
+
+{% block content %}
+<div class="gt-recipe-shell">
+  <div class="gt-recipe-card">
+
+    <div class="gt-recipe-header" style="text-align: left; margin-bottom: 1.25rem;">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.75rem;">
+        <h1 style="margin: 0;">Review Details</h1>
+
+        {% if object.rating %}
+          <span class="gt-review-rating" title="Rating: {{ object.rating }} out of 5">
+            &#9733; {{ object.rating }}/5
+          </span>
+        {% endif %}
+      </div>
+
+      <div class="gt-meta-row" style="margin-top: 0.85rem;">
+        <div class="gt-review-author">
+          {% if object.author.profile and object.author.profile.profile_picture %}
+            <img
+              src="{{ object.author.profile.profile_picture.url }}"
+              alt="{{ object.author.username }}"
+              class="gt-review-avatar"
+            >
+          {% else %}
+            <span class="gt-review-avatar-fallback" aria-hidden="true">
+              {{ object.author.username|slice:":1" }}
+            </span>
+          {% endif %}
+          <span class="gt-review-username">{{ object.author.username }}</span>
+          {% if user == object.author %}
+            <span class="gt-review-you-badge">You</span>
+          {% endif %}
+        </div>
+
+        {% if object.recipe %}
+          <span class="gt-meta-labeled">
+            <span>Recipe:</span>
+            <a href="{% url 'recipes:detail' pk=object.recipe.pk %}" class="gt-meta-pill gt-meta-pill--tag" style="text-decoration: none;">
+              {{ object.recipe.title }}
+            </a>
+          </span>
+        {% endif %}
+      </div>
+
+      {% if object.created_at %}
+        <p class="gt-required-note" style="margin-top: 0.75rem;">
+          Posted {{ object.created_at }}
+          {% if object.updated_at and object.updated_at != object.created_at %}
+            &middot; Updated {{ object.updated_at }}
+          {% endif %}
+        </p>
+      {% endif %}
+    </div>
+
+    <div class="gt-section">
+      <h2 class="gt-section-title">Comment</h2>
+      {% if object.comment %}
+        <article class="gt-review-balloon">
+          <p style="margin: 0; font-size: 0.98rem; line-height: 1.65; color: #23221f; word-break: break-word;">
+            {{ object.comment }}
+          </p>
+        </article>
+      {% else %}
+        <p class="gt-reviews-empty">No comment written for this rating.</p>
+      {% endif %}
+    </div>
+
+    <div class="gt-section">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;">
+        <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
+          {% if user == object.author %}
+            <a href="{% url 'reviews:edit' pk=object.pk %}" class="gt-btn-pill-white">
+              &#9998; Edit Review
+            </a>
+            <a href="{% url 'reviews:delete' pk=object.pk %}" class="gt-btn-pill-white gt-btn-pill-white--danger">
+              &#128465; Delete Review
+            </a>
+          {% endif %}
+        </div>
+
+        {% if object.recipe %}
+          <a href="{% url 'recipes:detail' pk=object.recipe.pk %}" class="gt-cancel-link">
+            &larr; Back to Recipe
+          </a>
+        {% else %}
+          <a href="{% url 'common:home' %}" class="gt-cancel-link">
+            &larr; Back to Home
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

@@ -1,4 +1,4 @@
-from django.views.generic import CreateView, UpdateView, DeleteView
+from django.views.generic import CreateView, UpdateView, DeleteView, DetailView
 from .models import Review
 from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
@@ -7,29 +7,32 @@ from recipes.models import Recipe
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 
 
-class ReviewCreateView(LoginRequiredMixin, CreateView):
+class ReviewCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
     model = Review
     form_class = ReviewCreateForm
     template_name = 'reviews/add-review-page.html'
     success_url = reverse_lazy('common:home')
 
+    def _get_recipe(self):
+        if not hasattr(self, 'recipe'):
+            self.recipe = get_object_or_404(
+                Recipe,
+                pk=self.kwargs['recipe_pk'],
+            )
+        return self.recipe
+
+    def test_func(self):
+        recipe = self._get_recipe()
+        return recipe.author != self.request.user
+
     def form_valid(self, form):
         form.instance.author = self.request.user
-        form.instance.recipe = get_object_or_404(
-            Recipe,
-            pk=self.kwargs['recipe_pk'],
-        )
-
+        form.instance.recipe = self._get_recipe()
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-
-        context['recipe'] = get_object_or_404(
-            Recipe,
-            pk=self.kwargs['recipe_pk'],
-        )
-
+        context['recipe'] = self._get_recipe()
         return context
 
 
@@ -57,3 +60,8 @@ class ReviewDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
 
     def form_invalid(self, form):
         return super().form_valid(form)
+
+
+class ReviewDetailView(DetailView):
+    model = Review
+    template_name = 'reviews/detail-review-page.html'

@@ -11,6 +11,7 @@ from .forms import (RecipeCreateForm, RecipeEditForm, RecipeDeleteForm, Ingredie
 from .models import Recipe
 from .choices import Visibility
 from common.views import _apply_search_queryset
+from reviews.models import Review
 
 
 def _handle_recipe_form_with_formsets(
@@ -126,6 +127,21 @@ class RecipeDetailView(LoginRequiredMixin, DetailView):
             raise Http404('Recipe not found')
 
         return recipe
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        reviews = Review.objects.filter(
+            recipe=self.object,
+        ).select_related('author__profile').order_by('created_at')
+
+        own_review = None
+        if self.request.user.is_authenticated:
+            own_review = next((r for r in reviews if r.author == self.request.user), None)
+
+        context['reviews'] = reviews
+        context['own_review'] = own_review
+        return context
 
 
 @login_required

@@ -6,6 +6,10 @@
       <change beforePath="$PROJECT_DIR$/recipes/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/recipes/views.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/reviews/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/reviews/urls.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/reviews/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/reviews/views.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/static/css/gather_and_taste_styles.css" beforeDir="false" afterPath="$PROJECT_DIR$/static/css/gather_and_taste_styles.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/common/home-page.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/common/home-page.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/recipes/detail-recipe-page.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/recipes/detail-recipe-page.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/recipes/edit-recipe-page.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/recipes/edit-recipe-page.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -16,8 +20,8 @@
     <option name="RECENT_TEMPLATES">
       <list>
         <option value="CSS File" />
-        <option value="Python Script" />
         <option value="HTML File" />
+        <option value="Python Script" />
       </list>
     </option>
   </component>
@@ -61,6 +65,7 @@
 }</component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/common" />
       <recent name="$PROJECT_DIR$/GatherAndTaste" />
     </key>
   </component>
@@ -88,7 +93,7 @@
       <workItem from="1796223171024" duration="1392000" />
       <workItem from="1796239096471" duration="4549000" />
       <workItem from="1796305732466" duration="14867000" />
-      <workItem from="1796371226455" duration="5519000" />
+      <workItem from="1796371226455" duration="11582000" />
     </task>
     <servers />
   </component>
