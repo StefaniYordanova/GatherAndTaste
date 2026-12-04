@@ -11,6 +11,7 @@ urlpatterns = [
     path('logout/', views.CustomLogoutView.as_view(), name='logout'),
     path('profile-detail/', views.ProfileDetailView.as_view(), name='detail'),
     path('personal-info-detail/', views.UserPersonalInfoDetailView.as_view(), name='personal-info'),
+    path('public-profile/<int:pk>/', views.PublicUserProfileDetailView.as_view(), name='public-detail'),
     path('profile-edit/', views.ProfileEditView.as_view(), name='edit'),
     path('personal-info-edit/', views.UserPersonalInfoEditView.as_view(), name='personal-info-edit'),
     path('user-delete/', views.UserDeleteView.as_view(), name='delete'),

@@ -5,6 +5,8 @@ from django.urls import reverse_lazy
 from django.views.generic import CreateView, DetailView, UpdateView, DeleteView
 from .forms import CustomUserCreationForm, ProfileEditForm, UserPersonalInfoEditForm, UserDeleteForm
 from .models import Profile
+from recipes.models import Recipe
+from recipes.choices import Visibility
 
 UserModel = get_user_model()
 
@@ -52,11 +54,13 @@ class ProfileDetailView(LoginRequiredMixin, DetailView):
         ).get(pk=self.request.user.pk)
 
 
-class PublicUserProfileDetailView(DetailView):
+class PublicUserProfileDetailView(UserPassesTestMixin, DetailView):
     model = UserModel
     template_name = 'accounts/public-profile-detail-page.html'
-
     context_object_name = "profile_user"
+
+    def test_func(self):
+        return self.get_object() != self.request.user
 
     def get_queryset(self):
         return UserModel.objects.select_related("profile")

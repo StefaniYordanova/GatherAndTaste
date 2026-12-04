@@ -15,9 +15,92 @@
         {% endif %}
       </div>
 
-      <div class="gt-meta-row" style="margin-top: 0.75rem;">
-        <span class="gt-meta-author">
-          By <strong>{{ recipe.author.username }}</strong>
+      <div class="gt-meta-row" style="margin-top: 0.75rem; align-items: center;">
+        <span class="gt-meta-author" style="display: inline-flex; align-items: center; gap: 0.45rem;">
+          <span>By</span>
+          {% if user.is_authenticated and user == recipe.author %}
+            <a
+              href="{% url 'accounts:detail' %}"
+              class="gt-cancel-link"
+              style="display: inline-flex; align-items: center; gap: 0.4rem; color: inherit; font-weight: 600;"
+            >
+              {% if recipe.author.profile and recipe.author.profile.profile_picture %}
+                <img
+                  src="{{ recipe.author.profile.profile_picture.url }}"
+                  alt="{{ recipe.author.username }}"
+                  style="
+                    width: 24px;
+                    height: 24px;
+                    border-radius: 50%;
+                    object-fit: cover;
+                    flex-shrink: 0;
+                  "
+                >
+              {% else %}
+                <span
+                  aria-hidden="true"
+                  style="
+                    width: 24px;
+                    height: 24px;
+                    border-radius: 50%;
+                    background-color: #e6e2d8;
+                    color: #23221f;
+                    font-size: 0.75rem;
+                    font-weight: 600;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    flex-shrink: 0;
+                    text-transform: uppercase;
+                  "
+                >
+                  {{ recipe.author.username|slice:":1" }}
+                </span>
+              {% endif %}
+              <span>{{ recipe.author.username }}</span>
+            </a>
+          {% else %}
+            <a
+              href="{% url 'accounts:public-detail' pk=recipe.author.pk %}"
+              class="gt-cancel-link"
+              style="display: inline-flex; align-items: center; gap: 0.4rem; color: inherit; font-weight: 600;"
+            >
+              {% if recipe.author.profile and recipe.author.profile.profile_picture %}
+                <img
+                  src="{{ recipe.author.profile.profile_picture.url }}"
+                  alt="{{ recipe.author.username }}"
+                  style="
+                    width: 24px;
+                    height: 24px;
+                    border-radius: 50%;
+                    object-fit: cover;
+                    flex-shrink: 0;
+                  "
+                >
+              {% else %}
+                <span
+                  aria-hidden="true"
+                  style="
+                    width: 24px;
+                    height: 24px;
+                    border-radius: 50%;
+                    background-color: #e6e2d8;
+                    color: #23221f;
+                    font-size: 0.75rem;
+                    font-weight: 600;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    flex-shrink: 0;
+                    text-transform: uppercase;
+                  "
+                >
+                  {{ recipe.author.username|slice:":1" }}
+                </span>
+              {% endif %}
+              <span>{{ recipe.author.username }}</span>
+            </a>
+          {% endif %}
         </span>
 
         {% if recipe.tag %}
@@ -168,18 +251,24 @@
               <article class="gt-review-balloon">
                 <div class="gt-review-top">
                   <div class="gt-review-author">
-                    {% if review.author.profile and review.author.profile.profile_picture %}
-                      <img
-                        src="{{ review.author.profile.profile_picture.url }}"
-                        alt="{{ review.author.username }}"
-                        class="gt-review-avatar"
-                      >
-                    {% else %}
-                      <span class="gt-review-avatar-fallback" aria-hidden="true">
-                        {{ review.author.username|slice:":1" }}
-                      </span>
-                    {% endif %}
-                    <span class="gt-review-username">{{ review.author.username }}</span>
+                    <a
+                      href="{% url 'accounts:public-detail' pk=review.author.pk %}"
+                      class="gt-cancel-link"
+                      style="display: inline-flex; align-items: center; gap: 0.5rem; color: inherit;"
+                    >
+                      {% if review.author.profile and review.author.profile.profile_picture %}
+                        <img
+                          src="{{ review.author.profile.profile_picture.url }}"
+                          alt="{{ review.author.username }}"
+                          class="gt-review-avatar"
+                        >
+                      {% else %}
+                        <span class="gt-review-avatar-fallback" aria-hidden="true">
+                          {{ review.author.username|slice:":1" }}
+                        </span>
+                      {% endif %}
+                      <span class="gt-review-username">{{ review.author.username }}</span>
+                    </a>
                   </div>
 
                   <div class="gt-review-rating" title="Rating: {{ review.rating }} out of 5">
