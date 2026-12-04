@@ -1,6 +1,6 @@
 from django import forms
 from .models import Review
-from GatherAndTaste.mixins import DisabledFieldsFormMixin
+from common.mixins import DisabledFieldsFormMixin
 
 
 class ReviewBaseForm(forms.ModelForm):

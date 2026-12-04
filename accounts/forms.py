@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm
 from django import forms
 from .models import Profile
-from GatherAndTaste.mixins import DisabledFieldsFormMixin
+from common.mixins import DisabledFieldsFormMixin
 
 UserModel = get_user_model()
 

@@ -4,9 +4,10 @@ from django.conf import settings
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.core.exceptions import ValidationError
 from recipes.models import Recipe
+from common.mixins import CreationTimestampMixin, UpdatedTimestampMixin
 
 
-class Review(models.Model):
+class Review(CreationTimestampMixin, UpdatedTimestampMixin):
     recipe = models.ForeignKey(
         to=Recipe,
         on_delete=models.CASCADE,
@@ -29,12 +30,6 @@ class Review(models.Model):
     comment = models.TextField(
         null=True,
         blank=True,
-    )
-    created_at = models.DateField(
-        auto_now_add=True,
-    )
-    updated_at = models.DateField(
-        auto_now=True,
     )
 
     class Meta:

@@ -37,6 +37,7 @@ PROJECT_APPS = [
     'accounts',
     'recipes',
     'reviews',
+    'recipes_collections',
 ]
 
 INSTALLED_APPS = [

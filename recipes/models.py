@@ -4,9 +4,10 @@ from django.db import models
 from django.utils.text import slugify
 from django.conf import settings
 from .choices import Tag, Difficulty, Visibility, IngredientUnit
+from common.mixins import CreationTimestampMixin, UpdatedTimestampMixin
 
 
-class Recipe(models.Model):
+class Recipe(CreationTimestampMixin, UpdatedTimestampMixin):
     author = models.ForeignKey(
         to=settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -51,12 +52,6 @@ class Recipe(models.Model):
         max_length=100,
         unique=True,
         blank=True,
-    )
-    created_at = models.DateField(
-        auto_now_add=True,
-    )
-    updated_at = models.DateField(
-        auto_now=True,
     )
 
     class Meta:

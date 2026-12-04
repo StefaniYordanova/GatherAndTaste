@@ -1,7 +1,7 @@
 from django import forms
 from django.forms.models import inlineformset_factory
 from .models import Recipe, RecipeIngredient, RecipeStep
-from GatherAndTaste.mixins import DisabledFieldsFormMixin
+from common.mixins import DisabledFieldsFormMixin
 from common.forms import SearchForm
 from .choices import Visibility
 
