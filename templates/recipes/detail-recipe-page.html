@@ -405,7 +405,7 @@
       </div>
 
       {% if save_to_collections_form.fields.collections.queryset.exists %}
-        <form method="post" action="{% url 'recipe_collections:save-recipe' recipe_pk=recipe.pk %}">
+        <form method="post" action="{% url 'collections:save-recipe' recipe_pk=recipe.pk %}">
           {% csrf_token %}
 
           <div style="margin-bottom: 1.25rem;">

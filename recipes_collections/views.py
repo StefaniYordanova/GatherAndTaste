@@ -8,6 +8,7 @@ from django.views.generic import CreateView, ListView, DetailView, DeleteView
 from .models import Collection
 from django.urls import reverse_lazy
 from .forms import CollectionCreateForm, CollectionDeleteForm
+from django.contrib import messages
 
 
 class SaveRecipeToCollectionView(LoginRequiredMixin, View):

@@ -1,10 +1,127 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{% extends "base/base.html" %}
 
-</body>
-</html>
+{% block content %}
+<div class="gt-recipe-shell">
+  <div class="gt-recipe-card">
+
+    <div class="gt-recipe-header" style="text-align: left; margin-bottom: 1.5rem;">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;">
+        <div>
+          <h1 style="margin: 0;">My Collections</h1>
+          <p class="gt-required-note" style="margin-top: 0.4rem;">
+            Browse and manage your recipe folders.
+          </p>
+        </div>
+
+        <a href="{% url 'collections:add' %}" class="gt-btn-pill-white">
+          + New Collection
+        </a>
+      </div>
+    </div>
+
+    <div class="gt-section" style="padding-top: 0; margin-top: 0; border-top: none;">
+      {% if object_list %}
+        <div
+          style="
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1rem;
+          "
+        >
+          {% for collection in object_list %}
+            <article
+              style="
+                background: #faf8f3;
+                border: 1px solid #e3ded2;
+                border-radius: 14px;
+                padding: 1.1rem 1.15rem;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                gap: 0.9rem;
+                position: relative;
+              "
+            >
+              <div>
+                <div style="display: flex; align-items: center; gap: 0.55rem; margin-bottom: 0.5rem;">
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="#f3e5ab"
+                    stroke="#b5942d"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    style="flex-shrink: 0;"
+                  >
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                  </svg>
+
+                  <a
+                    href="{% url 'collections:detail' pk=collection.pk %}"
+                    class="gt-cancel-link"
+                    style="
+                      font-weight: 700;
+                      font-size: 1.05rem;
+                      color: #23221f;
+                      text-decoration: none;
+                    "
+                  >
+                    {{ collection.name }}
+                  </a>
+                </div>
+
+                <p class="gt-required-note" style="margin: 0; color: #6b675f;">
+                  {{ collection.recipes.count }} recipe{{ collection.recipes.count|pluralize }}
+                </p>
+              </div>
+
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  padding-top: 0.65rem;
+                  border-top: 1px solid #ece7dc;
+                  font-size: 0.875rem;
+                "
+              >
+                <a
+                  href="{% url 'collections:detail' pk=collection.pk %}"
+                  class="gt-cancel-link"
+                  style="font-weight: 600;"
+                >
+                  Open folder &rarr;
+                </a>
+
+                <a
+                  href="{% url 'collections:delete' pk=collection.pk %}"
+                  class="gt-cancel-link"
+                  style="color: #c94a4a;"
+                >
+                  Delete
+                </a>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="gt-step-row" style="padding: 1.25rem; text-align: center;">
+          <div>
+            <strong>No collections yet</strong>
+            <p class="gt-required-note" style="margin: 0.35rem 0 0.85rem;">
+              Create your first collection folder to start grouping recipes.
+            </p>
+            <a href="{% url 'collections:add' %}" class="gt-btn-pill-white">
+              Create Collection
+            </a>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}
