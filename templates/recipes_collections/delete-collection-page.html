@@ -1,0 +1,74 @@
+{% extends "base/base.html" %}
+
+{% block content %}
+<div class="gt-recipe-shell">
+  <div class="gt-recipe-card">
+
+    <div class="gt-recipe-header" style="text-align: left; margin-bottom: 1.5rem;">
+      <h1 style="margin: 0;">Delete Collection</h1>
+      <p class="gt-required-note" style="margin-top: 0.5rem;">
+        Are you sure you want to delete <strong>{{ object.name }}</strong>?
+        This removes the collection itself and you won't have its recipes saved here any more.
+      </p>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="gt-step-row" style="margin-bottom: 1rem; border-color: #c94a4a;">
+          {% for error in form.non_field_errors %}
+            <p style="margin: 0; color: #c94a4a;">{{ error }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="gt-section" style="padding-top: 0; margin-top: 0; border-top: none;">
+        {% for field in form %}
+          {% if field.is_hidden %}
+            {{ field }}
+          {% else %}
+            <div style="margin-bottom: 1rem;">
+              <label
+                for="{{ field.id_for_label }}"
+                style="display: block; font-weight: 600; margin-bottom: 0.4rem;"
+              >
+                {{ field.label }}
+              </label>
+
+              {{ field }}
+
+              {% if field.errors %}
+                <div style="margin-top: 0.35rem; color: #c94a4a; font-size: 0.9rem;">
+                  {% for error in field.errors %}
+                    <p style="margin: 0.15rem 0 0;">{{ error }}</p>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+          {% endif %}
+        {% endfor %}
+
+        <div class="gt-step-row" style="padding: 0.9rem 1.1rem; margin-top: 1rem;">
+          <span style="color: #6b675f;">
+            {{ object.recipes.count }} recipe{{ object.recipes.count|pluralize }} in this collection.
+          </span>
+        </div>
+      </div>
+
+      <div class="gt-section">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;">
+          <button type="submit" class="gt-btn-pill-white gt-btn-pill-white--danger">
+            Confirm Delete
+          </button>
+
+          <a href="{% url 'common:home' %}" class="gt-cancel-link">
+            Cancel
+          </a>
+        </div>
+      </div>
+    </form>
+
+  </div>
+</div>
+{% endblock %}

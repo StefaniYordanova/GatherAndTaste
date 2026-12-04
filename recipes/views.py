@@ -12,6 +12,8 @@ from .models import Recipe
 from .choices import Visibility
 from common.views import _apply_search_queryset
 from reviews.models import Review
+from recipes_collections.models import Collection
+from recipes_collections.forms import SaveRecipeToCollectionsForm
 
 
 def _handle_recipe_form_with_formsets(
@@ -138,6 +140,17 @@ class RecipeDetailView(LoginRequiredMixin, DetailView):
         own_review = None
         if self.request.user.is_authenticated:
             own_review = next((r for r in reviews if r.author == self.request.user), None)
+
+            if self.request.user != self.object.author:
+                user_collections = Collection.objects.filter(owner=self.request.user)
+                saved_collections = user_collections.filter(recipes=self.object)
+
+                context["save_to_collections_form"] = SaveRecipeToCollectionsForm(
+                    user=self.request.user,
+                    initial={"collections": saved_collections},
+                )
+                context["is_saved"] = saved_collections.exists()
+                context["user_collections"] = user_collections
 
         context['reviews'] = reviews
         context['own_review'] = own_review
