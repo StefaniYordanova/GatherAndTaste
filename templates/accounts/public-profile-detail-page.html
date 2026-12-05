@@ -3,6 +3,20 @@
 
 {% block content %}
 
+<style>
+  .gt-btn-unfollow {
+    background-color: #e2dfd7;
+    color: #3f3d37;
+    border-color: #c2bdb0;
+  }
+
+  .gt-btn-unfollow:hover {
+    background-color: #d6d2c8;
+    color: #23221f;
+    border-color: #aea899;
+  }
+</style>
+
 <div class="gt-recipe-shell">
   <div class="gt-recipe-card">
 
@@ -43,8 +57,35 @@
         {% endif %}
 
         <div style="flex: 1 1 220px;">
-          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem;">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;">
             <h1 style="margin: 0;">{{ profile_user.username }}</h1>
+
+            {% if user.is_authenticated and user != profile_user %}
+              <form
+                method="post"
+                action="{% url 'follows:follow' pk=profile_user.pk %}"
+                style="margin: 0; display: inline-flex;"
+              >
+                {% csrf_token %}
+                {% if is_following %}
+                  <button
+                    type="submit"
+                    class="gt-btn-pill-white gt-btn-unfollow"
+                    aria-label="Unfollow {{ profile_user.username }}"
+                  >
+                    Unfollow
+                  </button>
+                {% else %}
+                  <button
+                    type="submit"
+                    class="gt-btn-pill-white"
+                    aria-label="Follow {{ profile_user.username }}"
+                  >
+                    Follow
+                  </button>
+                {% endif %}
+              </form>
+            {% endif %}
           </div>
 
           {% if profile_user.profile.first_name or profile_user.profile.last_name %}
@@ -59,9 +100,17 @@
             </p>
           {% endif %}
 
-          <p class="gt-required-note" style="margin-top: 0.65rem;">
-            {{ public_recipes|length }} recipe{{ public_recipes|length|pluralize }}
-          </p>
+          <div class="gt-meta-row" style="margin-top: 0.7rem; align-items: center; gap: 0.85rem;">
+            <span class="gt-required-note" style="margin: 0;">
+              <strong>{{ profile_user.follower_relations.count }}</strong> follower{{ profile_user.follower_relations.count|pluralize }}
+            </span>
+            <span class="gt-required-note" style="margin: 0;">
+              <strong>{{ profile_user.following_relations.count }}</strong> following
+            </span>
+            <span class="gt-required-note" style="margin: 0;">
+              <strong>{{ public_recipes|length }}</strong> recipe{{ public_recipes|length|pluralize }}
+            </span>
+          </div>
         </div>
       </div>
     </div>

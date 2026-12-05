@@ -29,6 +29,15 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
         default=False,
     )
 
+    following = models.ManyToManyField(
+        to="self",
+        through="follows.Follow",
+        through_fields=("follower", "following"),
+        symmetrical=False,
+        related_name="followers",
+        blank=True,
+    )
+
     objects = CustomUserManager()
 
     USERNAME_FIELD = 'email'

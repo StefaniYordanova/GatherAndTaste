@@ -36,13 +36,6 @@
 
                     <li class="nav-item">
                         <a class="nav-link"
-                           href="">
-                            Following
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link"
                            href="{% url 'recipes:my-recipes' %}">
                             My Recipes
                         </a>
@@ -82,7 +75,19 @@
                                 </a>
                             </li>
 
-                            {# Add more dropdown items here later (e.g., Personal Info, Edit Profile) #}
+                            <li>
+                                <a class="dropdown-item"
+                                   href="{% url 'follows:following-list' %}">
+                                    Following
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item"
+                                   href="{% url 'follows:followers-list' %}">
+                                    Followers
+                                </a>
+                            </li>
 
                             <li>
                                 <hr class="dropdown-divider">

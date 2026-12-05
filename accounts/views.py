@@ -7,6 +7,7 @@ from .forms import CustomUserCreationForm, ProfileEditForm, UserPersonalInfoEdit
 from .models import Profile
 from recipes.models import Recipe
 from recipes.choices import Visibility
+from follows.models import Follow
 
 UserModel = get_user_model()
 
@@ -67,6 +68,7 @@ class PublicUserProfileDetailView(UserPassesTestMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
         context["public_recipes"] = (
             Recipe.objects.filter(
                 author=self.object,
@@ -75,6 +77,19 @@ class PublicUserProfileDetailView(UserPassesTestMixin, DetailView):
             .select_related("author")
             .order_by("-created_at", "id")
         )
+
+        target_user = self.object
+        user = self.request.user
+
+        context['is_following'] = (
+            user.is_authenticated and target_user
+            and target_user != user and
+            Follow.objects.filter(
+                follower=user,
+                following=target_user,
+            ).exists()
+        )
+
         return context
 
 

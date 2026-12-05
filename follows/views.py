@@ -1,3 +1,56 @@
-from django.shortcuts import render
+from django.views import View
+from django.http import HttpRequest, HttpResponse
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.shortcuts import get_object_or_404, redirect
+from django.contrib.auth import get_user_model
+from django.core.exceptions import PermissionDenied
+from django.contrib import messages
+from .models import Follow
+from django.views.generic import ListView
 
-# Create your views here.
+UserModel = get_user_model()
+
+
+class FollowHandlerView(LoginRequiredMixin, View):
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        target_user = get_object_or_404(UserModel, pk=pk)
+
+        if self.request.user == target_user:
+            raise PermissionDenied('You cannot follow yourself')
+
+        follow, created = Follow.objects.get_or_create(
+            follower=self.request.user,
+            following=target_user,
+        )
+
+        if created:
+            messages.success(
+                request, f"You started following {target_user.username}"
+            )
+        else:
+            follow.delete()
+            messages.info(
+                request, f"You unfollowed {target_user.username}"
+            )
+
+        return redirect('accounts:public-detail', pk=target_user.pk)
+
+
+class FollowingList(LoginRequiredMixin, ListView):
+    model = Follow
+    template_name = 'follows/following-list-page.html'
+
+    def get_queryset(self):
+        return Follow.objects.filter(
+            follower=self.request.user,
+        ).select_related('following__profile').order_by('-created_at')
+
+
+class FollowersList(LoginRequiredMixin, ListView):
+    model = Follow
+    template_name = 'follows/followers-list-page.html'
+
+    def get_queryset(self):
+        return Follow.objects.filter(
+            following=self.request.user,
+        ).select_related('follower__profile').order_by('-created_at')

@@ -1,7 +1,7 @@
 from django.views.generic import CreateView, UpdateView, DeleteView, DetailView
 from .models import Review
 from django.shortcuts import get_object_or_404
-from django.urls import reverse_lazy
+from django.urls import reverse_lazy, reverse
 from .forms import ReviewCreateForm, ReviewEditForm, ReviewDeleteForm
 from recipes.models import Recipe
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
@@ -11,7 +11,6 @@ class ReviewCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
     model = Review
     form_class = ReviewCreateForm
     template_name = 'reviews/add-review-page.html'
-    success_url = reverse_lazy('common:home')
 
     def _get_recipe(self):
         if not hasattr(self, 'recipe'):
@@ -29,6 +28,9 @@ class ReviewCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
         form.instance.author = self.request.user
         form.instance.recipe = self._get_recipe()
         return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse('recipes:detail', kwargs={'pk': self._get_recipe().pk})
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

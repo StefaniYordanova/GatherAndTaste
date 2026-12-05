@@ -95,14 +95,6 @@
                 >
                   Open folder &rarr;
                 </a>
-
-                <a
-                  href="{% url 'collections:delete' pk=collection.pk %}"
-                  class="gt-cancel-link"
-                  style="color: #c94a4a;"
-                >
-                  Delete
-                </a>
               </div>
             </article>
           {% endfor %}
@@ -110,7 +102,7 @@
       {% else %}
         <div class="gt-step-row" style="padding: 1.25rem; text-align: center;">
           <div>
-            <strong>No collections yet</strong>
+            <strong>No collections yet.</strong>
             <p class="gt-required-note" style="margin: 0.35rem 0 0.85rem;">
               Create your first collection folder to start grouping recipes.
             </p>
