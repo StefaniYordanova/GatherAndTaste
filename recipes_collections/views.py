@@ -51,7 +51,7 @@ class CollectionCreateView(LoginRequiredMixin, CreateView):
     model = Collection
     form_class = CollectionCreateForm
     template_name = 'recipes_collections/add-collection-page.html'
-    success_url = reverse_lazy('common:home')
+    success_url = reverse_lazy('collections:list')
 
     def form_valid(self, form):
         form.instance.owner = self.request.user
@@ -62,7 +62,7 @@ class CollectionDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
     model = Collection
     form_class = CollectionDeleteForm
     template_name = 'recipes_collections/delete-collection-page.html'
-    success_url = reverse_lazy('common:home')
+    success_url = reverse_lazy('collections:list')
 
     def test_func(self):
         return self.request.user == self.get_object().owner
@@ -78,6 +78,18 @@ class CollectionsListView(LoginRequiredMixin, ListView):
     model = Collection
     template_name = 'recipes_collections/list-collections-page.html'
 
+    def get_queryset(self):
+        return Collection.objects.filter(
+            owner=self.request.user,
+        ).order_by('-created_at')
+
 
 class CollectionDetailView(LoginRequiredMixin, DetailView):
-    ...
+    model = Collection
+    template_name = 'recipes_collections/detail-collections-page.html'
+
+    def get_queryset(self):
+        return Collection.objects.filter(
+            owner=self.request.user,
+        ).prefetch_related('recipes__author__profile')
+

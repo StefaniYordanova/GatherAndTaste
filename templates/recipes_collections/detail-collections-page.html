@@ -1,0 +1,152 @@
+{% extends "base/base.html" %}
+
+{% block content %}
+<div class="gt-recipe-shell">
+  <div class="gt-recipe-card">
+
+    <div class="gt-recipe-header" style="text-align: left; margin-bottom: 1.5rem;">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.75rem;">
+        <div>
+          <h1 style="margin: 0;">{{ object.name }}</h1>
+          <p class="gt-required-note" style="margin-top: 0.4rem;">
+            {{ object.recipes.count }} recipe{{ object.recipes.count|pluralize }} in this collection
+          </p>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+          <a href="{% url 'collections:list' %}" class="gt-btn-pill-white">
+            &larr; All Collections
+          </a>
+          <a href="{% url 'collections:delete' pk=object.pk %}" class="gt-btn-pill-white gt-btn-pill-white--danger">
+            Delete Collection
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="gt-section" style="padding-top: 0; margin-top: 0; border-top: none;">
+      {% if object.recipes.all %}
+        <div
+          style="
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1rem;
+          "
+        >
+          {% for recipe in object.recipes.all %}
+            <article
+              style="
+                background: #faf8f3;
+                border: 1px solid #e3ded2;
+                border-radius: 14px;
+                overflow: hidden;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+              "
+            >
+              <div>
+                {% if recipe.image %}
+                  <div style="width: 100%; height: 150px; overflow: hidden;">
+                    <img
+                      src="{{ recipe.image.url }}"
+                      alt="{{ recipe.title }}"
+                      style="width: 100%; height: 100%; object-fit: cover; display: block;"
+                    >
+                  </div>
+                {% endif %}
+
+                <div style="padding: 1rem 1.1rem 0.65rem;">
+                  <h2 style="margin: 0 0 0.45rem; font-size: 1.1rem;">
+                    {{ recipe.title }}
+                  </h2>
+
+                  <div style="display: inline-flex; align-items: center; gap: 0.4rem; color: #6b675f; font-size: 0.9rem;">
+                    <span>By</span>
+                    {% if recipe.author.profile and recipe.author.profile.profile_picture %}
+                      <img
+                        src="{{ recipe.author.profile.profile_picture.url }}"
+                        alt="{{ recipe.author.username }}"
+                        style="
+                          width: 22px;
+                          height: 22px;
+                          border-radius: 50%;
+                          object-fit: cover;
+                          flex-shrink: 0;
+                        "
+                      >
+                    {% else %}
+                      <span
+                        aria-hidden="true"
+                        style="
+                          width: 22px;
+                          height: 22px;
+                          border-radius: 50%;
+                          background-color: #e6e2d8;
+                          color: #23221f;
+                          font-size: 0.72rem;
+                          font-weight: 600;
+                          display: inline-flex;
+                          align-items: center;
+                          justify-content: center;
+                          flex-shrink: 0;
+                          text-transform: uppercase;
+                        "
+                      >
+                        {{ recipe.author.username|slice:":1" }}
+                      </span>
+                    {% endif %}
+                    <span>{{ recipe.author.username }}</span>
+                  </div>
+
+                  {% if recipe.tag or recipe.difficulty_level %}
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.65rem;">
+                      {% if recipe.tag %}
+                        <span class="gt-meta-pill gt-meta-pill--tag">
+                          {{ recipe.get_tag_display }}
+                        </span>
+                      {% endif %}
+                      {% if recipe.difficulty_level %}
+                        <span class="gt-meta-pill gt-meta-pill--difficulty">
+                          {{ recipe.get_difficulty_level_display }}
+                        </span>
+                      {% endif %}
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+
+              <div
+                style="
+                  padding: 0.75rem 1.1rem 1rem;
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  gap: 0.5rem;
+                "
+              >
+                <a href="{% url 'recipes:detail' pk=recipe.pk %}" class="gt-btn-pill-white">
+                  View Recipe
+                </a>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="gt-step-row" style="padding: 1.25rem; text-align: center;">
+          <div>
+            <strong>No recipes in this collection yet</strong>
+            <p class="gt-required-note" style="margin: 0.35rem 0 0.85rem;">
+              Open any recipe and click the bookmark icon to save it here.
+            </p>
+            <a href="{% url 'common:home' %}" class="gt-btn-pill-white">
+              Browse Recipes
+            </a>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

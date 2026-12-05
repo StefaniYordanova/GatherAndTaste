@@ -3,8 +3,7 @@
   <component name="ChangeListManager">
     <list default="true" id="60b91a18-402c-4e04-b0ca-89590559ca31" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/base/footer.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/base/footer.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/base/nav.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/base/nav.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/recipes_collections/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/recipes_collections/views.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -89,7 +88,7 @@
       <workItem from="1796239096471" duration="4549000" />
       <workItem from="1796305732466" duration="14867000" />
       <workItem from="1796371226455" duration="26012000" />
-      <workItem from="1796463956484" duration="337000" />
+      <workItem from="1796463956484" duration="2761000" />
     </task>
     <servers />
   </component>
