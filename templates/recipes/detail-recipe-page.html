@@ -370,6 +370,94 @@
 </div>
 
 {% if user.is_authenticated and user != recipe.author %}
+  <style>
+    .gt-collection-checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 0.15rem;
+    }
+
+    .gt-collection-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.7rem 0.9rem;
+      background: #faf8f3;
+      border: 1px solid #e3ded2;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .gt-collection-option:hover {
+      background: #f3efe4;
+      border-color: #cfc7b5;
+    }
+
+    .gt-collection-option-left {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+    }
+
+    .gt-collection-option input[type="checkbox"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .gt-custom-checkbox {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid #b8b1a2;
+      background: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .gt-custom-checkbox svg {
+      width: 12px;
+      height: 12px;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .gt-collection-option input[type="checkbox"]:checked + .gt-custom-checkbox {
+      background: #2f5d3a;
+      border-color: #2f5d3a;
+    }
+
+    .gt-collection-option input[type="checkbox"]:checked + .gt-custom-checkbox svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .gt-collection-option:has(input[type="checkbox"]:checked) {
+      background: #f2f6f2;
+      border-color: #8fb097;
+    }
+
+    .gt-collection-name {
+      font-weight: 600;
+      color: #23221f;
+      font-size: 0.95rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  </style>
+
   <div
     id="save-collection-modal"
     role="dialog"
@@ -390,7 +478,7 @@
       class="gt-recipe-card"
       style="max-width: 400px; width: 100%; margin: 0; padding: 1.5rem; position: relative;"
     >
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem;">
         <h3 id="save-modal-title" class="gt-section-title" style="margin: 0;">
           Save to collections
         </h3>
@@ -408,11 +496,23 @@
         <form method="post" action="{% url 'collections:save-recipe' recipe_pk=recipe.pk %}">
           {% csrf_token %}
 
-          <div style="margin-bottom: 1.25rem;">
-            {{ save_to_collections_form.collections }}
+          <div class="gt-collection-checklist" style="margin-bottom: 1.25rem;">
+            {% for checkbox in save_to_collections_form.collections %}
+              <label for="{{ checkbox.id_for_label }}" class="gt-collection-option">
+                <span class="gt-collection-option-left">
+                  {{ checkbox.tag }}
+                  <span class="gt-custom-checkbox" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="3.5 8.5 6.5 11.5 12.5 4.5"></polyline>
+                    </svg>
+                  </span>
+                  <span class="gt-collection-name">{{ checkbox.choice_label }}</span>
+                </span>
+              </label>
+            {% endfor %}
           </div>
 
-          <div style="display: flex; justify-content: flex-end; gap: 0.6rem;">
+          <div style="display: flex; justify-content: flex-end; align-items: center; gap: 0.75rem;">
             <button
               type="button"
               id="cancel-save-modal-btn"
