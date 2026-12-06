@@ -15,6 +15,7 @@ urlpatterns = [
     path('profile-edit/', views.ProfileEditView.as_view(), name='edit'),
     path('personal-info-edit/', views.UserPersonalInfoEditView.as_view(), name='personal-info-edit'),
     path('user-delete/', views.UserDeleteView.as_view(), name='delete'),
+    path('set-unusable-password/', views.set_unusable_password_view, name='unusable-password'),
 
     path('password-change/', PasswordChangeView.as_view(
         template_name='accounts/password-change-page.html',

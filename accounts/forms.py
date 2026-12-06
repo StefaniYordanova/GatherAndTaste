@@ -1,8 +1,11 @@
+import django
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm
 from django import forms
 from .models import Profile
 from common.mixins import DisabledFieldsFormMixin
+from django.core.exceptions import ValidationError
+
 
 UserModel = get_user_model()
 
@@ -48,3 +51,17 @@ class UserPersonalInfoEditForm(BaseUserPersonalInfoForm):
 
 class UserDeleteForm(BaseUserPersonalInfoForm, DisabledFieldsFormMixin):
     ...
+
+
+class SetUnusablePasswordForm(forms.Form):
+    user = forms.ModelChoiceField(
+        queryset=UserModel.objects.all(),
+    )
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        if cleaned_data['user'].is_superuser:
+            raise ValidationError("You cannot ban the superuser")
+
+        return cleaned_data

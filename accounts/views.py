@@ -1,13 +1,17 @@
 from django.contrib.auth import get_user_model, login
+from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.views import LogoutView, LoginView
+from django.http import HttpRequest, HttpResponse
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DetailView, UpdateView, DeleteView
-from .forms import CustomUserCreationForm, ProfileEditForm, UserPersonalInfoEditForm, UserDeleteForm
+from .forms import CustomUserCreationForm, ProfileEditForm, UserPersonalInfoEditForm, UserDeleteForm, SetUnusablePasswordForm
 from .models import Profile
 from recipes.models import Recipe
 from recipes.choices import Visibility
 from follows.models import Follow
+from django.contrib import messages
+from django.shortcuts import redirect, render
 
 UserModel = get_user_model()
 
@@ -140,3 +144,22 @@ class UserDeleteView(LoginRequiredMixin, DeleteView):
 
     def form_invalid(self, form):
         return super().form_valid(form)
+
+
+@login_required
+@permission_required('accounts.can_set_unusable_password', raise_exception=True)
+def set_unusable_password_view(request: HttpRequest) -> HttpResponse:
+    form = SetUnusablePasswordForm(request.POST or None)
+
+    if request.method == "POST" and form.is_valid():
+        user = form.cleaned_data['user']
+        user.set_unusable_password()
+        user.save(update_fields=['password'])
+        messages.success(request, f"Successfully banned {user.username}")
+        return redirect('accounts:public-detail', pk=user.pk)
+
+    context = {
+        "form": form
+    }
+
+    return render(request, 'accounts/set-unusable-password-page.html', context)
