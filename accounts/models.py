@@ -43,6 +43,11 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ['username']
 
+    class Meta:
+        permissions = [
+            ("can_set_unusable_password", "Can set unusable password for users"),
+        ]
+
     def __str__(self) -> str:
         return self.email
 
