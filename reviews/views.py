@@ -4,7 +4,7 @@ from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy, reverse
 from .forms import ReviewCreateForm, ReviewEditForm, ReviewDeleteForm
 from recipes.models import Recipe
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin, PermissionRequiredMixin
 
 
 class ReviewCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
@@ -48,7 +48,8 @@ class ReviewEditView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
         return self.request.user == self.get_object().author
 
 
-class ReviewDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
+class ReviewDeleteView(LoginRequiredMixin, PermissionRequiredMixin, UserPassesTestMixin, DeleteView):
+    permission_required = 'reviews.delete_review'
     model = Review
     form_class = ReviewDeleteForm
     template_name = 'reviews/delete-review-page.html'

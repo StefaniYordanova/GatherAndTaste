@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model, login
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.views import LogoutView, LoginView
-from django.http import HttpRequest, HttpResponse
+from django.http import HttpRequest, HttpResponse, Http404
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DetailView, UpdateView, DeleteView
 from .forms import CustomUserCreationForm, ProfileEditForm, UserPersonalInfoEditForm, UserDeleteForm, SetUnusablePasswordForm
@@ -153,6 +153,10 @@ def set_unusable_password_view(request: HttpRequest) -> HttpResponse:
 
     if request.method == "POST" and form.is_valid():
         user = form.cleaned_data['user']
+
+        if user == request.user:
+            raise Http404("You cannot ban yourself")
+
         user.set_unusable_password()
         user.save(update_fields=['password'])
         messages.success(request, f"Successfully banned {user.username}")

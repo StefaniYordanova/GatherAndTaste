@@ -74,6 +74,8 @@
             <a href="{% url 'reviews:edit' pk=object.pk %}" class="gt-btn-pill-white">
               &#9998; Edit Review
             </a>
+          {% endif %}
+          {% if perms.reviews.delete_review %}
             <a href="{% url 'reviews:delete' pk=object.pk %}" class="gt-btn-pill-white gt-btn-pill-white--danger">
               &#128465; Delete Review
             </a>
