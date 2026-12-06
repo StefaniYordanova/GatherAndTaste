@@ -38,6 +38,8 @@ PROJECT_APPS = [
     'reviews',
     'recipes_collections',
     'follows',
+    'api',
+    'rest_framework',
 ]
 
 INSTALLED_APPS = [
