@@ -1,4 +1,6 @@
-# Gather & Taste
+# Gather&Taste
+
+**[🌐 View Live Application](http://16.192.73.28/)**
 
 **Discover recipes. Share your creations.**
 
@@ -17,8 +19,6 @@ Gather&Taste is a Django web application designed for people who enjoy discoveri
 - [Author](#author)
 
 ## Overview
-
-**Gather & Taste brings recipes, community feedback, and social discovery under one roof.**
 
 The idea behind the project is to combine recipe management with social functionality, allowing users not only to organize their own culinary creations but also to interact with other members of the community.
 
@@ -202,9 +202,8 @@ You can run the full test suite or target specific apps and test modules directl
 # Run all tests
 python manage.py test
 
-# Run tests for a specific app (e.g., accounts or reviews)
+# Run tests for a specific app
 python manage.py test tests.accounts
-python manage.py test tests.reviews
 ```
 
 ## Usage
