@@ -1,0 +1,73 @@
+{% extends "base/base.html" %}
+
+{% block content %}
+<div class="gt-recipe-shell">
+  <div class="gt-recipe-card">
+
+    <div class="gt-recipe-header" style="text-align: left; margin-bottom: 1.5rem;">
+      <h1 style="margin: 0;">Edit Collection</h1>
+      <p class="gt-required-note" style="margin-top: 0.5rem;">
+        Update the details for <strong>{{ object.name }}</strong>.
+      </p>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="gt-step-row" style="margin-bottom: 1rem; border-color: #c94a4a;">
+          {% for error in form.non_field_errors %}
+            <p style="margin: 0; color: #c94a4a;">{{ error }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="gt-section" style="padding-top: 0; margin-top: 0; border-top: none;">
+        {% for field in form %}
+          {% if field.is_hidden %}
+            {{ field }}
+          {% else %}
+            <div style="margin-bottom: 1rem;">
+              <label
+                for="{{ field.id_for_label }}"
+                style="display: block; font-weight: 600; margin-bottom: 0.4rem;"
+              >
+                {{ field.label }}
+              </label>
+
+              {{ field }}
+
+              {% if field.help_text %}
+                <p class="gt-required-note" style="margin: 0.35rem 0 0;">
+                  {{ field.help_text|safe }}
+                </p>
+              {% endif %}
+
+              {% if field.errors %}
+                <div style="margin-top: 0.35rem; color: #c94a4a; font-size: 0.9rem;">
+                  {% for error in field.errors %}
+                    <p style="margin: 0.15rem 0 0;">{{ error }}</p>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <div class="gt-section">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;">
+          <button type="submit" class="gt-btn-pill-white">
+            Save Changes
+          </button>
+
+          <a href="{% url 'collections:list' %}" class="gt-cancel-link">
+            Cancel
+          </a>
+        </div>
+      </div>
+    </form>
+
+  </div>
+</div>
+{% endblock %}

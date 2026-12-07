@@ -8,6 +8,7 @@ urlpatterns = [
     path('add/', views.CollectionCreateView.as_view(), name='add'),
     path('list/', views.CollectionsListView.as_view(), name='list'),
     path('<int:pk>/', include([
+        path('edit/', views.CollectionEditView.as_view(), name='edit'),
         path('delete/', views.CollectionDeleteView.as_view(), name='delete'),
         path('detail/', views.CollectionDetailView.as_view(), name='detail'),
     ])),

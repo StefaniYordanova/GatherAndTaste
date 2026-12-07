@@ -13,13 +13,89 @@
           </p>
         </div>
 
-        <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-left: auto;">
           <a href="{% url 'collections:list' %}" class="gt-btn-pill-white">
             &larr; All Collections
           </a>
-          <a href="{% url 'collections:delete' pk=object.pk %}" class="gt-btn-pill-white gt-btn-pill-white--danger">
-            Delete Collection
-          </a>
+
+          {% if request.user == object.owner %}
+            <div class="gt-more-menu" data-gt-more-menu style="position: relative; display: inline-block;">
+              <button
+                type="button"
+                class="gt-btn-pill-white"
+                data-gt-more-trigger
+                aria-haspopup="true"
+                aria-expanded="false"
+                aria-label="Collection actions"
+                style="
+                  width: 38px;
+                  height: 38px;
+                  padding: 0;
+                  border-radius: 50%;
+                  display: inline-flex;
+                  align-items: center;
+                  justify-content: center;
+                  font-size: 1.15rem;
+                  line-height: 1;
+                "
+              >
+                &#8942;
+              </button>
+
+              <div
+                data-gt-more-dropdown
+                role="menu"
+                style="
+                  display: none;
+                  position: absolute;
+                  top: calc(100% + 0.45rem);
+                  right: 0;
+                  min-width: 170px;
+                  background: #ffffff;
+                  border: 1px solid #e3ded2;
+                  border-radius: 12px;
+                  box-shadow: 0 10px 25px rgba(35, 34, 31, 0.1);
+                  padding: 0.35rem;
+                  z-index: 30;
+                "
+              >
+                <a
+                  href="{% url 'collections:edit' pk=object.pk %}"
+                  role="menuitem"
+                  style="
+                    display: block;
+                    padding: 0.55rem 0.75rem;
+                    border-radius: 8px;
+                    color: #23221f;
+                    text-decoration: none;
+                    font-size: 0.92rem;
+                    font-weight: 500;
+                  "
+                  onmouseover="this.style.backgroundColor='#faf8f3';"
+                  onmouseout="this.style.backgroundColor='transparent';"
+                >
+                  Edit Collection
+                </a>
+                <a
+                  href="{% url 'collections:delete' pk=object.pk %}"
+                  role="menuitem"
+                  style="
+                    display: block;
+                    padding: 0.55rem 0.75rem;
+                    border-radius: 8px;
+                    color: #b42318;
+                    text-decoration: none;
+                    font-size: 0.92rem;
+                    font-weight: 500;
+                  "
+                  onmouseover="this.style.backgroundColor='#fef3f2';"
+                  onmouseout="this.style.backgroundColor='transparent';"
+                >
+                  Delete Collection
+                </a>
+              </div>
+            </div>
+          {% endif %}
         </div>
       </div>
     </div>
@@ -133,20 +209,71 @@
           {% endfor %}
         </div>
       {% else %}
-        <div class="gt-step-row" style="padding: 1.25rem; text-align: center;">
-          <div>
-            <strong>No recipes in this collection yet</strong>
-            <p class="gt-required-note" style="margin: 0.35rem 0 0.85rem;">
-              Open any recipe and click the bookmark icon to save it here.
-            </p>
-            <a href="{% url 'common:home' %}" class="gt-btn-pill-white">
-              Browse Recipes
-            </a>
-          </div>
+        <div
+          class="gt-step-row"
+          style="
+            padding: 1.5rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 0.45rem;
+          "
+        >
+          <strong>No recipes in this collection yet</strong>
+          <p class="gt-required-note" style="margin: 0 0 0.5rem;">
+            Open any recipe and click the bookmark icon to save it here.
+          </p>
+          <a href="{% url 'common:home' %}" class="gt-btn-pill-white">
+            Browse Recipes
+          </a>
         </div>
       {% endif %}
     </div>
 
   </div>
 </div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("[data-gt-more-menu]").forEach(function (menu) {
+      const trigger = menu.querySelector("[data-gt-more-trigger]");
+      const dropdown = menu.querySelector("[data-gt-more-dropdown]");
+      if (!trigger || !dropdown) return;
+
+      function closeMenu() {
+        dropdown.style.display = "none";
+        trigger.setAttribute("aria-expanded", "false");
+      }
+
+      trigger.addEventListener("click", function (event) {
+        event.stopPropagation();
+        const isOpen = dropdown.style.display === "block";
+        document.querySelectorAll("[data-gt-more-dropdown]").forEach(function (other) {
+          other.style.display = "none";
+        });
+        document.querySelectorAll("[data-gt-more-trigger]").forEach(function (btn) {
+          btn.setAttribute("aria-expanded", "false");
+        });
+
+        if (!isOpen) {
+          dropdown.style.display = "block";
+          trigger.setAttribute("aria-expanded", "true");
+        }
+      });
+
+      document.addEventListener("click", function (event) {
+        if (!menu.contains(event.target)) {
+          closeMenu();
+        }
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          closeMenu();
+        }
+      });
+    });
+  });
+</script>
 {% endblock %}

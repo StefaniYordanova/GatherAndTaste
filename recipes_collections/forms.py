@@ -19,9 +19,18 @@ class CollectionBaseForm(forms.ModelForm):
     class Meta:
         model = Collection
         fields = ['name']
+        widgets = {
+            'name': forms.TextInput(
+                attrs={'autofocus': True,}
+            )
+        }
 
 
 class CollectionCreateForm(CollectionBaseForm):
+    ...
+
+
+class CollectionEditForm(CollectionBaseForm):
     ...
 
 

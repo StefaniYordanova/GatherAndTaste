@@ -4,10 +4,10 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.shortcuts import get_object_or_404, redirect
 from recipes.models import Recipe
 from .forms import SaveRecipeToCollectionsForm
-from django.views.generic import CreateView, ListView, DetailView, DeleteView
+from django.views.generic import CreateView, ListView, DetailView, DeleteView, UpdateView
 from .models import Collection
 from django.urls import reverse_lazy
-from .forms import CollectionCreateForm, CollectionDeleteForm
+from .forms import CollectionCreateForm, CollectionEditForm, CollectionDeleteForm
 from django.contrib import messages
 
 
@@ -56,6 +56,16 @@ class CollectionCreateView(LoginRequiredMixin, CreateView):
     def form_valid(self, form):
         form.instance.owner = self.request.user
         return super().form_valid(form)
+
+
+class CollectionEditView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+    model = Collection
+    form_class = CollectionEditForm
+    template_name = 'recipes_collections/edit-collection-page.html'
+    success_url = reverse_lazy('collections:list')
+
+    def test_func(self):
+        return self.request.user == self.get_object().owner
 
 
 class CollectionDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
