@@ -3,7 +3,7 @@ from django.db.models import Avg
 from accounts.models import CustomUser
 from recipes.choices import Visibility
 
-
+# Background Celery task that aggregates a user's activity metrics without blocking the main request thread.
 @shared_task
 def calculate_user_statistics(user_id):
     user = CustomUser.objects.get(pk=user_id)

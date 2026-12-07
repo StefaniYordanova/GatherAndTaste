@@ -51,6 +51,7 @@ def _handle_recipe_form_with_formsets(
         steps_valid = step_formset.is_valid()
 
         if form_valid and ingredients_valid and steps_valid:
+            # Using transaction.atomic so any errors roll back
             with transaction.atomic():
                 saved_recipe = form.save(commit=False)
 
