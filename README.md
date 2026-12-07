@@ -28,23 +28,47 @@ The application also provides social features that make discovering new recipes 
 
 ## Features
 
-### Custom Accounts & Profiles
-- Custom `CustomUser` authentication with unique email, username, and phone number fields plus custom validators (`PermittedCharacters` and `PhoneNumberValidator`).
-- Automatic `Profile` creation via Django signals when a new user registers.
-- View and edit your profile (`first_name`, `last_name`, `bio`, `profile_picture`), inspect personal account info, or delete your account.
-- Browse public user profiles to see their public recipes and follow status.
+### Recipe Management
 
-### Recipes & Visibility Controls
-- Create, browse, and manage recipes with visibility options (such as public and private recipes).
-- Surface public recipes cleanly on public user profiles ordered by recency.
+- Create, view, edit, and delete personal recipes.
+- Add detailed recipe descriptions and images.
+- Organize ingredients and preparation steps separately.
+- Manage ingredients and instructions dynamically when creating or editing recipes.
+- Choose whether a recipe should be publicly available or private.
+- Manage your own recipes from your profile.
 
-### Reviews & Social Following
-- Share reviews and feedback around recipes and culinary creations.
-- Follow and unfollow other users using an asymmetric `Follow` through-model (`following` and `followers` relationships).
+### Recipe Discovery
+
+- Explore publicly available recipes shared by other users.
+- Browse individual recipe detail pages.
+- Discover new cooking ideas and culinary inspiration.
+- Search for recipes using the available search functionality.
+
+### User Accounts and Profiles
+
+- Register and authenticate using your email or phone number.
+- Manage personal account information.
+- View individual user profiles.
+- Explore recipes created by other users.
+- Follow and unfollow other members of the community.
+- View relevant user statistics.
+
+### Reviews and Ratings
+
+- Leave reviews on recipes.
+- Share personal opinions and cooking experiences.
+- Rate recipes and help other users discover interesting dishes.
+- Manage your own reviews.
+
+### Collections
+
+- Save recipes you enjoy to your personal collections.
+- Keep interesting recipes organized in one place.
+- Easily revisit previously saved recipes.
+- Manage your saved recipes.
+
 
 ## How It Works
-
-Gather & Taste follows a natural, community-driven workflow:
 
 **1. Create your account and profile**
 
@@ -62,32 +86,29 @@ Follow other users to keep track of their public recipes and profile activity wi
 
 Share thoughts and reviews on dishes and interact with other members of the community.
 
-**5. Manage accounts and permissions safely**
-
-Use custom permissions and form validation to protect sensitive actions—such as preventing self-bans or banning superuser accounts.
-
 ## Tech Stack
 
 Gather & Taste is built using the following technologies:
 
-- **Python** — application logic, custom validators, forms, and backend development.
+- **Python** — application logic and backend development.
 - **Django** — web framework.
 - **HTML5** — page structure and Django templates.
 - **CSS3** — styling and visual layout.
-- **SQLite** — local development and test database.
+- **PostgreSQL** — relational database management and data storage.
 - **Git and GitHub** — version control and source code management.
 
 ## Project Structure
 
 Gather & Taste is structured into modular Django apps, project configuration, and a dedicated test layout.
 
-- **`accounts/`** — Custom `CustomUser` model and manager, `Profile` model and creation signal, custom validators/backends, account/profile views, and `SetUnusablePasswordForm` / moderation view.
-- **`common/`** — Home page and shared application views/utilities.
+- **`accounts/`** — Handles user authentication, account management, and profile functionality.
+- **`api/`** — Provides API endpoints for platform and activity statistics.
+- **`common/`** — Home page and shared application utilities.
 - **`follows/`** — `Follow` model and social following relationships (`following` / `followers`).
 - **`GatherAndTaste/`** — Main Django project package (`settings.py`, `urls.py`, `wsgi.py`, `asgi.py`).
-- **`recipes/`** — Recipe models, visibility choices, and recipe-related functionality.
-- **`reviews/`** — Review models, forms, and views for rating and commenting on recipes.
-- **`tests/`** — Test suite organized by app and layer (validators, models, signals, forms, and views).
+- **`recipes/`** — `Recipe` models, visibility choices, and recipe-related functionality.
+- **`reviews/`** — `Review` models, forms, and views for rating and commenting on recipes.
+- **`tests/`** — Test suite organized by app and layer (validators, models, forms, and views).
 - **`media/`** — User-uploaded media files (such as profile images).
 - **`static/`** — Static assets, including stylesheets and images.
 - **`templates/`** — HTML templates for accounts, profiles, recipes, reviews, and common pages.
@@ -98,7 +119,6 @@ Gather & Taste is structured into modular Django apps, project configuration, an
 - **`requirements.txt`** — Lists Python dependencies required to run and test the project.
 - **`.env.example`** — Template showing environment variables required for local setup.
 - **`.gitignore`** — Specifies files and directories ignored by Git.
-- **`db.sqlite3`** — SQLite database used for local development.
 
 ## Installation
 
@@ -115,4 +135,107 @@ Make sure you have the following installed:
 ### 1. Clone the repository
 
 ```bash
-git clone [https://github.com/StefaniYordanova/GatherAndTaste.git](https://github.com/StefaniYordanova/GatherAndTaste.git)
+git clone https://github.com/StefaniYordanova/GatherAndTaste.git
+```
+
+Navigate into the project directory:
+
+```bash
+cd GatherAndTaste
+```
+
+### 2. Create a virtual environment
+
+```bash
+python3 -m venv .venv
+```
+
+Activate it on macOS or Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+On Windows (PowerShell):
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configure environment variables
+
+Create a `.env` file in the project root from `.env.example`:
+
+```bash
+cp .env.example .env
+```
+
+Update `.env` with your local configuration values as described in `.env.example`.
+
+**Important:** Never commit your `.env` file to GitHub. Keep secrets local and use `.env.example` as a reference.
+
+### 5. Apply database migrations
+
+```bash
+python manage.py migrate
+```
+
+### 6. Start the development server
+
+```bash
+python manage.py runserver
+```
+
+Open http://127.0.0.1:8000/ in your browser.
+
+## Running Tests
+
+You can run the full test suite or target specific apps and test modules directly from the project root:
+
+```bash
+# Run all tests
+python manage.py test
+
+# Run tests for a specific app (e.g., accounts or reviews)
+python manage.py test tests.accounts
+python manage.py test tests.reviews
+```
+
+## Usage
+
+### 1. Explore the Home Page
+
+Start by exploring the home page and navigating through the application's main sections.
+
+### 2. Create an Account
+
+Register for an account to access your personal profile and the application's authenticated features.
+
+### 3. Create and Manage Recipes
+
+Add your own recipes, provide the necessary information, upload images, and organize ingredients and preparation steps.
+
+### 4. Discover Other Recipes
+
+Browse publicly available recipes created by other members of the community and explore their details.
+
+### 5. Manage Your Favorites
+
+Save recipes to your Favorites collection to keep your preferred dishes organized.
+
+### 6. Interact with the Community
+
+Explore user profiles, follow other members, and share your opinions through recipe reviews and ratings.
+
+## Author
+
+**Stefani Yordanova**
+
+- Software Engineering Student with Python | SoftUni
+- GitHub: [@StefaniYordanova](https://github.com/StefaniYordanova)
