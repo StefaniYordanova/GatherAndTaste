@@ -3,7 +3,6 @@
   <component name="ChangeListManager">
     <list default="true" id="60b91a18-402c-4e04-b0ca-89590559ca31" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/GatherAndTaste/settings.py" beforeDir="false" afterPath="$PROJECT_DIR$/GatherAndTaste/settings.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -37,52 +36,53 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;DefaultHtmlFileTemplate&quot;: &quot;HTML File&quot;,
-    &quot;Django tests.Test: tests.accounts.forms.test_forms.SetUnusablePasswordFormTests.executor&quot;: &quot;Run&quot;,
-    &quot;Django tests.Test: tests.accounts.forms.test_forms.SetUnusablePasswordFormTests.test_form_invalid_with_superuser__raises_validation_error.executor&quot;: &quot;Run&quot;,
-    &quot;Django tests.Test: tests.accounts.models.test_models.CustomUserAndProfileTests.executor&quot;: &quot;Run&quot;,
-    &quot;Django tests.Test: tests.accounts.models.test_models.CustomUserAndProfileTests.test_signal_for_creating_profile_after_the_creation_of_user.executor&quot;: &quot;Run&quot;,
-    &quot;Django tests.Test: tests.accounts.models.test_models.CustomUserAndProfileTests.test_two_users_with_the_same_email__raises_exception.executor&quot;: &quot;Run&quot;,
-    &quot;Django tests.Test: tests.accounts.models.test_models.CustomUserAndProfileTests.test_two_users_with_the_same_username__raises_exception.executor&quot;: &quot;Run&quot;,
-    &quot;Django tests.Test: tests.accounts.models.test_validators.PermittedCharactersValidatorTests.executor&quot;: &quot;Run&quot;,
-    &quot;Django tests.Test: tests.accounts.models.test_validators.PermittedCharactersValidatorTests.test_value_contains_only_permitted_characters_success.executor&quot;: &quot;Run&quot;,
-    &quot;Django tests.Test: tests.accounts.models.test_validators.PermittedCharactersValidatorTests.test_value_contains_prohibited_charactes_raises_exception.executor&quot;: &quot;Run&quot;,
-    &quot;Django tests.Test: tests.accounts.models.test_validators.PhoneNumberValidatorTests.executor&quot;: &quot;Run&quot;,
-    &quot;Django tests.Test: tests.accounts.models.test_validators.PhoneNumberValidatorTests.test_phone_number_containing_letters__raises_custom_message.executor&quot;: &quot;Run&quot;,
-    &quot;Django tests.Test: tests.accounts.models.test_validators.PhoneNumberValidatorTests.test_phone_number_not_starting_with_correct_prefix_raises_exception.executor&quot;: &quot;Run&quot;,
-    &quot;Django tests.Test: tests.accounts.views.test_views.AccountsTests.executor&quot;: &quot;Run&quot;,
-    &quot;Django tests.Test: tests.accounts.views.test_views.AccountsTests.test_can_set_unusable_password_without_permission__forbidden_403.executor&quot;: &quot;Run&quot;,
-    &quot;Django tests.Test: tests.accounts.views.test_views.AccountsTests.test_profile_detail_for_logged_in_users.executor&quot;: &quot;Run&quot;,
-    &quot;Django tests.Test: tests.accounts.views.test_views.AccountsTests.test_profile_detail_requires_login.executor&quot;: &quot;Run&quot;,
-    &quot;Django tests.Test: tests.accounts.views.test_views.AccountsTests.test_register_page_for_anonymous_users.executor&quot;: &quot;Run&quot;,
-    &quot;Django tests.Test: tests.accounts.views.test_views.AccountsTests.test_set_unusable_password_bans_other_user_with_permission.executor&quot;: &quot;Run&quot;,
-    &quot;Django tests.Test: tests.accounts.views.test_views.AccountsTests.test_set_unusable_password_with_permission_to_superuser__raises_validation_error.executor&quot;: &quot;Run&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;Python tests.Python tests for tests.accounts.models.test_validators.PermittedCharactersValidatorTests.executor&quot;: &quot;Run&quot;,
-    &quot;Python tests.Python tests for tests.accounts.models.test_validators.PermittedCharactersValidatorTests.test_value_contains_only_permitted_characters_success.executor&quot;: &quot;Run&quot;,
-    &quot;Python.views.executor&quot;: &quot;Run&quot;,
-    &quot;RunOnceActivity.OpenDjangoStructureViewOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
-    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/Users/stefani/Developer/GatherAndTaste&quot;,
-    &quot;list.type.of.created.stylesheet&quot;: &quot;CSS&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;com.intellij.python.django.customization.DjangoModulesConfigurable&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ASKED_MARK_IGNORED_FILES_AS_EXCLUDED": "true",
+    "DefaultHtmlFileTemplate": "HTML File",
+    "Django tests.Test: tests.accounts.forms.test_forms.SetUnusablePasswordFormTests.executor": "Run",
+    "Django tests.Test: tests.accounts.forms.test_forms.SetUnusablePasswordFormTests.test_form_invalid_with_superuser__raises_validation_error.executor": "Run",
+    "Django tests.Test: tests.accounts.models.test_models.CustomUserAndProfileTests.executor": "Run",
+    "Django tests.Test: tests.accounts.models.test_models.CustomUserAndProfileTests.test_signal_for_creating_profile_after_the_creation_of_user.executor": "Run",
+    "Django tests.Test: tests.accounts.models.test_models.CustomUserAndProfileTests.test_two_users_with_the_same_email__raises_exception.executor": "Run",
+    "Django tests.Test: tests.accounts.models.test_models.CustomUserAndProfileTests.test_two_users_with_the_same_username__raises_exception.executor": "Run",
+    "Django tests.Test: tests.accounts.models.test_validators.PermittedCharactersValidatorTests.executor": "Run",
+    "Django tests.Test: tests.accounts.models.test_validators.PermittedCharactersValidatorTests.test_value_contains_only_permitted_characters_success.executor": "Run",
+    "Django tests.Test: tests.accounts.models.test_validators.PermittedCharactersValidatorTests.test_value_contains_prohibited_charactes_raises_exception.executor": "Run",
+    "Django tests.Test: tests.accounts.models.test_validators.PhoneNumberValidatorTests.executor": "Run",
+    "Django tests.Test: tests.accounts.models.test_validators.PhoneNumberValidatorTests.test_phone_number_containing_letters__raises_custom_message.executor": "Run",
+    "Django tests.Test: tests.accounts.models.test_validators.PhoneNumberValidatorTests.test_phone_number_not_starting_with_correct_prefix_raises_exception.executor": "Run",
+    "Django tests.Test: tests.accounts.views.test_views.AccountsTests.executor": "Run",
+    "Django tests.Test: tests.accounts.views.test_views.AccountsTests.test_can_set_unusable_password_without_permission__forbidden_403.executor": "Run",
+    "Django tests.Test: tests.accounts.views.test_views.AccountsTests.test_profile_detail_for_logged_in_users.executor": "Run",
+    "Django tests.Test: tests.accounts.views.test_views.AccountsTests.test_profile_detail_requires_login.executor": "Run",
+    "Django tests.Test: tests.accounts.views.test_views.AccountsTests.test_register_page_for_anonymous_users.executor": "Run",
+    "Django tests.Test: tests.accounts.views.test_views.AccountsTests.test_set_unusable_password_bans_other_user_with_permission.executor": "Run",
+    "Django tests.Test: tests.accounts.views.test_views.AccountsTests.test_set_unusable_password_with_permission_to_superuser__raises_validation_error.executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "Python tests.Python tests for tests.accounts.models.test_validators.PermittedCharactersValidatorTests.executor": "Run",
+    "Python tests.Python tests for tests.accounts.models.test_validators.PermittedCharactersValidatorTests.test_value_contains_only_permitted_characters_success.executor": "Run",
+    "Python.views.executor": "Run",
+    "RunOnceActivity.OpenDjangoStructureViewOnStart": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "git-widget-placeholder": "main",
+    "last_opened_file_path": "/Users/stefani/Developer/GatherAndTaste",
+    "list.type.of.created.stylesheet": "CSS",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "com.intellij.python.django.customization.DjangoModulesConfigurable",
+    "vue.rearranger.settings.migration": "true"
   },
-  &quot;keyToStringList&quot;: {
-    &quot;DatabaseDriversLRU&quot;: [
-      &quot;postgresql&quot;
+  "keyToStringList": {
+    "DatabaseDriversLRU": [
+      "postgresql"
     ]
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/common" />
@@ -277,7 +277,7 @@
       <workItem from="1796371226455" duration="26012000" />
       <workItem from="1796463956484" duration="14134000" />
       <workItem from="1796542512368" duration="29667000" />
-      <workItem from="1796623280123" duration="13865000" />
+      <workItem from="1796623280123" duration="16093000" />
     </task>
     <servers />
   </component>
