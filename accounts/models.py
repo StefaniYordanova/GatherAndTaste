@@ -1,3 +1,4 @@
+from cloudinary.models import CloudinaryField
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from GatherAndTaste import settings
@@ -58,8 +59,9 @@ class Profile(models.Model):
         on_delete=models.CASCADE,
         related_name='profile',
     )
-    profile_picture = models.ImageField(
-        upload_to='profile_images/',
+    profile_picture = CloudinaryField(
+        "image",
+        folder="profile_images/",
         blank=True,
         null=True,
     )

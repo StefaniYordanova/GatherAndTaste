@@ -1,4 +1,6 @@
 from decimal import Decimal
+
+from cloudinary.models import CloudinaryField
 from django.core.validators import MinLengthValidator
 from django.db import models
 from django.utils.text import slugify
@@ -32,8 +34,9 @@ class Recipe(CreationTimestampMixin, UpdatedTimestampMixin):
         choices=Difficulty.choices,
         default=Difficulty.EASY,
     )
-    image = models.ImageField(
-        upload_to='recipes_images/',
+    image = CloudinaryField(
+        "image",
+        folder="recipe_images/",
         blank=True,
         null=True,
     )
@@ -104,8 +107,9 @@ class RecipeStep(models.Model):
             MinLengthValidator(5),
         ],
     )
-    image = models.ImageField(
-        upload_to="recipes_steps/",
+    image = CloudinaryField(
+        "image",
+        folder="recipe_steps_images/",
         blank=True,
         null=True,
     )
