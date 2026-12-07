@@ -3,102 +3,58 @@
 {% block content %}
 
 <div class="gt-recipe-shell">
-    <div class="gt-recipe-card gt-delete-card">
+    <div class="gt-recipe-card gt-delete-card" style="border-color: #e7c5c9;">
 
         <div class="gt-recipe-header" style="margin-bottom: 1.35rem;">
-            <h1>Edit Recipe</h1>
-            <p>Update your recipe details below.</p>
+            <h1>Delete Recipe</h1>
+            <p>
+                Are you sure you want to permanently remove this recipe?
+                This action cannot be undone.
+            </p>
         </div>
 
-        <form method="post" enctype="multipart/form-data">
+        <div class="gt-delete-warning-banner">
+            <div class="gt-delete-recipe-preview">{{ object.title }}</div>
+            <span class="gt-delete-warning-eyebrow">Permanent Deletion</span>
+        </div>
+
+        <div class="gt-delete-fields">
+            <div class="gt-delete-field-box">
+                <label>Title</label>
+                <div>{{ object.title }}</div>
+            </div>
+
+            <div class="gt-delete-field-box">
+                <label>Visibility</label>
+                <div>{{ object.get_visibility_display|default:object.visibility }}</div>
+            </div>
+        </div>
+
+        <form method="post">
             {% csrf_token %}
 
             {% if form.non_field_errors %}
                 <div class="gt-error" style="margin-bottom: 1rem;">{{ form.non_field_errors }}</div>
             {% endif %}
 
-            {% if form %}
-                <div class="gt-delete-fields">
-                    {% for field in form %}
-                        <div class="gt-delete-field-box">
-                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-
-                            {% if field.name == "image" %}
-                                <div class="gt-image-upload-wrapper">
-                                    {% if field.value %}
-                                        <div class="gt-current-image-preview" style="margin-bottom: 0.75rem;">
-                                            <img
-                                                id="gt-image-preview"
-                                                src="{{ field.value.url }}"
-                                                alt="{{ object.title|default:field.label }}"
-                                                style="max-width: 240px; max-height: 200px; object-fit: cover; border-radius: 12px; border: 1px solid #e7c5c9; display: block;"
-                                            >
-                                        </div>
-                                    {% else %}
-                                        <div class="gt-current-image-preview" style="margin-bottom: 0.75rem; display: none;">
-                                            <img
-                                                id="gt-image-preview"
-                                                src=""
-                                                alt="Preview"
-                                                style="max-width: 240px; max-height: 200px; object-fit: cover; border-radius: 12px; border: 1px solid #e7c5c9; display: block;"
-                                            >
-                                        </div>
-                                    {% endif %}
-
-                                    <div class="gt-clean-file-input">
-                                        <input
-                                            type="file"
-                                            name="{{ field.html_name }}"
-                                            id="{{ field.id_for_label }}"
-                                            accept="image/*"
-                                        >
-                                    </div>
-                                </div>
-                            {% else %}
-                                {{ field }}
-                            {% endif %}
-
-                            {% if field.errors %}
-                                <div class="gt-error">{{ field.errors }}</div>
-                            {% endif %}
-                        </div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-
             <div class="gt-actions" style="border-top-color: #f1dce0; margin-top: 1.25rem; padding-top: 1.35rem;">
-                <button type="submit" class="gt-btn-primary">
-                    Save Changes
+                <button
+                    type="submit"
+                    class="gt-btn-delete"
+                >
+                    Yes, Delete Recipe
                 </button>
 
-                {% if object %}
-                    <a href="{% url 'recipes:detail' pk=object.pk %}" class="gt-cancel-link">
-                        Cancel
-                    </a>
-                {% endif %}
+                <a
+                    href="{% url 'recipes:detail' pk=object.pk %}"
+                    class="gt-cancel-link"
+                >
+                    Cancel &amp; Keep Recipe
+                </a>
             </div>
-
         </form>
 
     </div>
 </div>
-
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-    const fileInput = document.querySelector('.gt-clean-file-input input[type="file"]');
-    const previewImg = document.getElementById("gt-image-preview");
-    const previewBox = document.querySelector(".gt-current-image-preview");
-
-    if (fileInput && previewImg && previewBox) {
-        fileInput.addEventListener("change", function (e) {
-            const file = e.target.files[0];
-            if (file) {
-                previewImg.src = URL.createObjectURL(file);
-                previewBox.style.display = "block";
-            }
-        });
-    }
-});
-</script>
 
 {% endblock %}
