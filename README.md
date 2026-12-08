@@ -212,25 +212,47 @@ python manage.py test tests.accounts
 
 Start by exploring the home page and navigating through the application's main sections.
 
+<img width="1317" height="777" alt="home1" src="https://github.com/user-attachments/assets/84a75efd-65bb-4a1a-8234-1e7b83a05237" />
+
 ### 2. Create an Account
 
 Register for an account to access your personal profile and the application's authenticated features.
+
+<img width="1327" height="781" alt="2" src="https://github.com/user-attachments/assets/253185ad-e23c-4a8e-b052-4272ebfca46f" />
+
+<img width="1336" height="784" alt="3" src="https://github.com/user-attachments/assets/35a30517-0803-447c-8741-8a08fa990644" />
 
 ### 3. Create and Manage Recipes
 
 Add your own recipes, provide the necessary information, upload images, and organize ingredients and preparation steps.
 
+<img width="1324" height="781" alt="4" src="https://github.com/user-attachments/assets/995b365f-33f3-4536-9059-e57fd7de8581" />
+
+<img width="1328" height="775" alt="5" src="https://github.com/user-attachments/assets/9fb8481f-4302-42ab-8143-6b27418b7f58" />
+
 ### 4. Discover Other Recipes
 
 Browse publicly available recipes created by other members of the community and explore their details.
+
+<img width="1328" height="777" alt="6" src="https://github.com/user-attachments/assets/5f34e6f0-e35d-44c9-8077-e0df4d2b8d1b" />
 
 ### 5. Manage Your Favorites
 
 Save recipes to your Favorites collection to keep your preferred dishes organized.
 
+<img width="1344" height="760" alt="7" src="https://github.com/user-attachments/assets/e8974507-f703-4c2c-ac84-bbdff6056ec4" />
+
 ### 6. Interact with the Community
 
 Explore user profiles, follow other members, and share your opinions through recipe reviews and ratings.
+
+<img width="1345" height="788" alt="Screenshot 2026-12-08 at 15 30 26" src="https://github.com/user-attachments/assets/cb83e6ac-01a4-4ba6-a398-f41e39e21825" />
+
+<img width="1336" height="777" alt="Screenshot 2026-12-08 at 15 31 10" src="https://github.com/user-attachments/assets/2a59d8bc-cf59-41f1-9bc0-0d39d7c9bdd5" />
+
+<img width="1327" height="673" alt="Screenshot 2026-12-08 at 15 38 57" src="https://github.com/user-attachments/assets/fbb86e97-de96-4d43-8c92-f01855d9e6d3" />
+
+<img width="1343" height="631" alt="Screenshot 2026-12-08 at 15 40 30" src="https://github.com/user-attachments/assets/aa99c6a3-a133-416d-badf-6e37de9d7980" />
 
 ## Author
 
