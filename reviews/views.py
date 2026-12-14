@@ -18,6 +18,10 @@ class ReviewCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
                 Recipe,
                 pk=self.kwargs['recipe_pk'],
             )
+
+            if self.recipe.visibility == Visibility.PRIVATE or self.recipe.author == self.request.user:
+                raise Http404("You cannot write a review for this recipe.")
+
         return self.recipe
 
     def test_func(self):
@@ -48,15 +52,12 @@ class ReviewEditView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
         return self.request.user == self.get_object().author
 
 
-class ReviewDeleteView(LoginRequiredMixin, PermissionRequiredMixin, UserPassesTestMixin, DeleteView):
+class ReviewDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
     permission_required = 'reviews.delete_review'
     model = Review
     form_class = ReviewDeleteForm
     template_name = 'reviews/delete-review-page.html'
     success_url = reverse_lazy('common:home')
-
-    def test_func(self):
-        return self.request.user == self.get_object().author
 
     def get_initial(self):
         return self.object.__dict__

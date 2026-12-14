@@ -1,4 +1,4 @@
-from django.http import HttpRequest, HttpResponse
+from django.http import HttpRequest, HttpResponse, Http404
 from django.views import View
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.shortcuts import get_object_or_404, redirect
@@ -9,6 +9,7 @@ from .models import Collection
 from django.urls import reverse_lazy
 from .forms import CollectionCreateForm, CollectionEditForm, CollectionDeleteForm
 from django.contrib import messages
+from recipes.choices import Visibility
 
 
 class SaveRecipeToCollectionView(LoginRequiredMixin, View):
@@ -17,6 +18,9 @@ class SaveRecipeToCollectionView(LoginRequiredMixin, View):
             Recipe,
             pk=recipe_pk
         )
+
+        if recipe.visibility == Visibility.PRIVATE or recipe.author == request.user:
+            raise Http404("You cannot interact with this recipe.")
 
         form = SaveRecipeToCollectionsForm(request.user, request.POST)
 
