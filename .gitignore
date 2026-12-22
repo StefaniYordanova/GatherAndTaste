@@ -15,10 +15,6 @@ staticfiles/
 # Environment variables
 .env
 
-# Docker Compose
-docker-compose.yml
-docker-compose.override.yml
-
 # IDE
 .idea/
 .vscode/
