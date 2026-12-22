@@ -39,26 +39,42 @@
     <div class="gt-recipe-header" style="text-align: left; margin-bottom: 1.25rem;">
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;">
         <div>
-          <h1 style="margin: 0;">Followers</h1>
+          <h1 style="margin: 0;">
+            {% if is_own_list %}
+              Followers
+            {% else %}
+              {{ profile_user.username }} &mdash; Followers
+            {% endif %}
+          </h1>
           <p class="gt-required-note" style="margin: 0.35rem 0 0;">
-            You have <strong>{{ object_list|length }}</strong> follower{{ object_list|length|pluralize }}
+            {% if is_own_list %}
+              You have <strong>{{ follows|length }}</strong> follower{{ follows|length|pluralize }}
+            {% else %}
+              {{ profile_user.username }} has <strong>{{ follows|length }}</strong> follower{{ follows|length|pluralize }}
+            {% endif %}
           </p>
         </div>
 
-        <a href="{% url 'accounts:detail' %}" class="gt-cancel-link">
-          &larr; Back to Profile
-        </a>
+        {% if is_own_list %}
+          <a href="{% url 'accounts:detail' %}" class="gt-cancel-link">
+            &larr; Back to Profile
+          </a>
+        {% else %}
+          <a href="{% url 'accounts:public-detail' pk=profile_user.pk %}" class="gt-cancel-link">
+            &larr; Back to {{ profile_user.username }}
+          </a>
+        {% endif %}
       </div>
     </div>
 
     <div class="gt-section" style="margin-top: 0;">
-      {% if object_list %}
+      {% if follows %}
         <div class="gt-follow-list">
-          {% for follow in object_list %}
+          {% for follow in follows %}
             {% with follower_user=follow.follower %}
               <div class="gt-follow-card">
                 <a
-                  href="{% url 'accounts:public-detail' pk=follower_user.pk %}"
+                  href="{% if follower_user == request.user %}{% url 'accounts:detail' %}{% else %}{% url 'accounts:public-detail' pk=follower_user.pk %}{% endif %}"
                   class="gt-follow-link"
                 >
                   {% if follower_user.profile.profile_picture %}
@@ -100,7 +116,11 @@
                       {{ follower_user.username }}
                     </span>
                     <span class="gt-required-note" style="margin: 0.15rem 0 0; font-size: 0.8rem;">
-                      Following you since {{ follow.created_at|date:"M j, Y" }}
+                      {% if is_own_list %}
+                        Following you since {{ follow.created_at|date:"M j, Y" }}
+                      {% else %}
+                        Following {{ profile_user.username }} since {{ follow.created_at|date:"M j, Y" }}
+                      {% endif %}
                     </span>
                   </div>
                 </a>
@@ -110,7 +130,11 @@
         </div>
       {% else %}
         <p class="gt-empty-msg">
-          You don't have any followers yet.
+          {% if is_own_list %}
+            You don't have any followers yet.
+          {% else %}
+            {{ profile_user.username }} doesn't have any followers yet.
+          {% endif %}
         </p>
       {% endif %}
     </div>

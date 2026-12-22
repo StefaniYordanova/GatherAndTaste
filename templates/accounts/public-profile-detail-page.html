@@ -214,12 +214,20 @@
           {% endif %}
 
           <div class="gt-meta-row" style="margin-top: 0.7rem; align-items: center; gap: 0.85rem;">
-            <span class="gt-required-note" style="margin: 0;">
+            <a
+              href="{% url 'follows:public-followers-list' pk=profile_user.pk %}"
+              class="gt-required-note"
+              style="margin: 0; text-decoration: none;"
+            >
               <strong>{{ profile_user.follower_relations.count }}</strong> follower{{ profile_user.follower_relations.count|pluralize }}
-            </span>
-            <span class="gt-required-note" style="margin: 0;">
+            </a>
+            <a
+              href="{% url 'follows:public-following-list' pk=profile_user.pk %}"
+              class="gt-required-note"
+              style="margin: 0; text-decoration: none;"
+            >
               <strong>{{ profile_user.following_relations.count }}</strong> following
-            </span>
+            </a>
             <span class="gt-required-note" style="margin: 0;">
               <strong>{{ public_recipes|length }}</strong> recipe{{ public_recipes|length|pluralize }}
             </span>

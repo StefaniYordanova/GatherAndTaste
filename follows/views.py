@@ -16,7 +16,7 @@ class FollowHandlerView(LoginRequiredMixin, View):
         target_user = get_object_or_404(UserModel, pk=pk)
 
         if self.request.user == target_user:
-            raise PermissionDenied('You cannot follow yourself')
+            raise PermissionDenied('You cannotb follow yourself')
 
         follow, created = Follow.objects.get_or_create(
             follower=self.request.user,
@@ -36,21 +36,39 @@ class FollowHandlerView(LoginRequiredMixin, View):
         return redirect('accounts:public-detail', pk=target_user.pk)
 
 
-class FollowingList(LoginRequiredMixin, ListView):
+class BaseFollowListView(LoginRequiredMixin, ListView):
     model = Follow
+    context_object_name = 'follows'
+
+    def dispatch(self, request, *args, **kwargs):
+        pk = kwargs.get('pk')
+        if pk is not None:
+            self.target_user = get_object_or_404(UserModel, pk=pk)
+        else:
+            self.target_user = request.user
+
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['profile_user'] = self.target_user
+        context['is_own_list'] = self.target_user == self.request.user
+        return context
+
+
+class FollowingListView(BaseFollowListView):
     template_name = 'follows/following-list-page.html'
 
     def get_queryset(self):
         return Follow.objects.filter(
-            follower=self.request.user,
+            follower=self.target_user,
         ).select_related('following__profile').order_by('-created_at')
 
 
-class FollowersList(LoginRequiredMixin, ListView):
-    model = Follow
+class FollowersListView(BaseFollowListView):
     template_name = 'follows/followers-list-page.html'
 
     def get_queryset(self):
         return Follow.objects.filter(
-            following=self.request.user,
+            following=self.target_user,
         ).select_related('follower__profile').order_by('-created_at')
