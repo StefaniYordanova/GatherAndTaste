@@ -2,10 +2,11 @@ from django.contrib.auth import get_user_model, login
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.views import LogoutView, LoginView
+from django.db.models import Count, Q
 from django.http import HttpRequest, HttpResponse, Http404
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DetailView, UpdateView, DeleteView
-from .forms import CustomUserCreationForm, ProfileEditForm, UserPersonalInfoEditForm, UserDeleteForm, SetUnusablePasswordForm
+from .forms import CustomUserCreationForm, ProfileEditForm, UserPersonalInfoEditForm, UserDeleteForm, SetUnusablePasswordForm, SearchForm
 from .models import Profile
 from recipes.models import Recipe
 from recipes.choices import Visibility
@@ -167,3 +168,31 @@ def set_unusable_password_view(request: HttpRequest) -> HttpResponse:
     }
 
     return render(request, 'accounts/set-unusable-password-page.html', context)
+
+
+@login_required
+def list_users_view(request: HttpRequest):
+    users = UserModel.objects.exclude(
+        pk=request.user.pk,
+    ).select_related('profile').annotate(
+        public_recipes_count=Count(
+            'recipes',
+            filter=Q(recipes__visibility=Visibility.PUBLIC),
+            distinct=True,
+        )
+    ).order_by('-public_recipes_count', 'username')
+
+    search_form = SearchForm(request.GET or None)
+
+    if request.GET and search_form.is_valid():
+        users = users.filter(
+            username__icontains=search_form.cleaned_data.get('query').strip(),
+        )
+
+    users = users[:10]
+    context = {
+        "form": search_form,
+        "users": users,
+    }
+
+    return render(request, 'accounts/list-and-search-other-users-page.html',context)

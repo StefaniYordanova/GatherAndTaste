@@ -8,6 +8,12 @@ from django.core.exceptions import ValidationError
 
 UserModel = get_user_model()
 
+class SearchForm(forms.Form):
+    query = forms.CharField(
+        max_length=20,
+    )
+
+
 class CustomUserCreationForm(UserCreationForm):
     class Meta:
         model = UserModel

@@ -1,0 +1,188 @@
+{% extends "base/base.html" %}
+
+{% block content %}
+<style>
+  .gt-follow-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .gt-follow-card {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    border: 1px solid #e6e2d8;
+    border-radius: 12px;
+    background-color: #fcfbf9;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .gt-follow-card:hover {
+    border-color: #c2bdb0;
+    background-color: #f7f5f0;
+  }
+
+  .gt-follow-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    color: inherit;
+    width: 100%;
+  }
+</style>
+
+<div class="gt-recipe-shell">
+  <div class="gt-recipe-card">
+
+    <div
+      class="gt-recipe-header"
+      style="text-align: left; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem;"
+    >
+      <div>
+        <h1 style="margin: 0 0 0.35rem;">Explore Cooks</h1>
+        <p class="gt-required-note" style="margin: 0;">
+          Search and discover other members in the Gather&amp;Taste community.
+        </p>
+      </div>
+    </div>
+
+    <form method="get" action="" class="gt-field" id="users-search-form">
+      <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end;">
+        <div style="flex: 1 1 260px; min-width: 0;">
+          <label for="{{ form.query.id_for_label }}">Search by username</label>
+          <div style="position: relative; display: flex; align-items: center;">
+            {{ form.query }}
+            <button
+              type="button"
+              id="clear-users-search-btn"
+              title="Clear search"
+              aria-label="Clear search"
+              style="
+                position: absolute;
+                right: 0.65rem;
+                background: none;
+                border: none;
+                color: #6b675f;
+                font-size: 1.15rem;
+                line-height: 1;
+                cursor: pointer;
+                padding: 0.15rem 0.3rem;
+                display: {% if form.query.value %}inline-flex{% else %}none{% endif %};
+                align-items: center;
+                justify-content: center;
+              "
+            >
+              &times;
+            </button>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <button type="submit" class="gt-btn-pill-white">Search</button>
+          {% if form.query.value %}
+            <a href="?" class="gt-cancel-link">Clear</a>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if form.query.errors %}
+        <div class="gt-error">{{ form.query.errors }}</div>
+      {% endif %}
+    </form>
+
+    <div class="gt-section" style="margin-top: 0;">
+      {% if users %}
+        <div class="gt-follow-list">
+          {% for other_user in users %}
+            <div class="gt-follow-card">
+              <a
+                href="{% url 'accounts:public-detail' pk=other_user.pk %}"
+                class="gt-follow-link"
+              >
+                {% if other_user.profile.profile_picture %}
+                  <img
+                    src="{{ other_user.profile.profile_picture.url }}"
+                    alt="{{ other_user.username }}"
+                    style="
+                      width: 44px;
+                      height: 44px;
+                      border-radius: 50%;
+                      object-fit: cover;
+                      flex-shrink: 0;
+                    "
+                  >
+                {% else %}
+                  <span
+                    aria-hidden="true"
+                    style="
+                      width: 44px;
+                      height: 44px;
+                      border-radius: 50%;
+                      background-color: #e6e2d8;
+                      color: #23221f;
+                      font-size: 1.1rem;
+                      font-weight: 600;
+                      display: inline-flex;
+                      align-items: center;
+                      justify-content: center;
+                      flex-shrink: 0;
+                      text-transform: uppercase;
+                    "
+                  >
+                    {{ other_user.username|slice:":1" }}
+                  </span>
+                {% endif %}
+
+                <div style="display: flex; flex-direction: column;">
+                  <span style="font-size: 1rem; font-weight: 600; color: #23221f; line-height: 1.3;">
+                    {{ other_user.username }}
+                  </span>
+                  {% if other_user.profile.first_name or other_user.profile.last_name %}
+                    <span class="gt-required-note" style="margin: 0.15rem 0 0; font-size: 0.8rem;">
+                      {% if other_user.profile.first_name %}{{ other_user.profile.first_name }}{% endif %}{% if other_user.profile.first_name and other_user.profile.last_name %} {% endif %}{% if other_user.profile.last_name %}{{ other_user.profile.last_name }}{% endif %}
+                    </span>
+                  {% endif %}
+                </div>
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="gt-empty-msg">
+          {% if form.query.value %}
+            No users matched "{{ form.query.value }}".
+          {% else %}
+            No other users found yet.
+          {% endif %}
+        </p>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+
+<script>
+  (function () {
+    const form = document.getElementById("users-search-form");
+    const input = document.getElementById("{{ form.query.id_for_label }}");
+    const clearBtn = document.getElementById("clear-users-search-btn");
+
+    if (!form || !input || !clearBtn) return;
+
+    function toggleClearButton() {
+      clearBtn.style.display = input.value.trim().length > 0 ? "inline-flex" : "none";
+    }
+
+    input.addEventListener("input", toggleClearButton);
+
+    clearBtn.addEventListener("click", function () {
+      input.value = "";
+      toggleClearButton();
+      form.submit();
+    });
+  })();
+</script>
+
+{% endblock %}
